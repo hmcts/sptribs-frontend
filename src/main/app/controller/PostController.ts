@@ -3,6 +3,7 @@ import config from 'config';
 import { Response } from 'express';
 
 import { getNextStepUrl } from '../../steps';
+import { updateQuery } from '../../steps/url-utils';
 import {
   CHECK_YOUR_ANSWERS,
   CICA_DECISION_DATE,
@@ -124,17 +125,26 @@ export class PostController<T extends AnyObject> {
   }
 
   public redirect(req: AppRequest<T>, res: Response, nextUrl?: string): void {
-    if (!nextUrl) {
-      nextUrl = req.session.errors?.length ? req.url : getNextStepUrl(req, req.session.userCase);
+    let url: string;
+    if (nextUrl) {
+      url = nextUrl;
+    } else if (req.session.errors?.length) {
+      // Discard all query params
+      url = req.path;
+    } else {
+      url = getNextStepUrl(req, req.session.userCase);
     }
+
+    // Add the check-answers query param if it was present in the request
+    url = this.maybeAddCheckAnswersQueryParam(req, url);
+    // When redirecting, don't keep fragment data of the page we're redirecting from.
+    url = withEmptyFragment(url);
 
     req.session.save(err => {
       if (err) {
         throw err;
       }
-
-      // When redirecting, don't keep fragment data of the page we're redirecting from.
-      res.redirect(withEmptyFragment(nextUrl!));
+      res.redirect(url);
     });
   }
 
@@ -159,6 +169,13 @@ export class PostController<T extends AnyObject> {
     if (req.session.userCase.id === null || req.session.userCase.id === undefined || req.session.userCase.id === '') {
       return true;
     }
+  }
+
+  protected maybeAddCheckAnswersQueryParam(req: AppRequest, url: string): string {
+    if ('check-answers' in req.query) {
+      return updateQuery(url, params => params.set('check-answers', ''));
+    }
+    return url;
   }
 }
 

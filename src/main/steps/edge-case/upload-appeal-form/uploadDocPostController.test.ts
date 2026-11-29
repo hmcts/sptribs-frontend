@@ -305,7 +305,7 @@ describe('checking for the redirect of post document upload', () => {
     ] as DocumentManagementFile[];
 
     await postingController.postDocumentUploader(req, res);
-    expect(res.redirect).toHaveBeenCalledWith(UPLOAD_SUPPORTING_DOCUMENTS);
+    expect(res.redirect).toHaveBeenCalledWith(UPLOAD_SUPPORTING_DOCUMENTS + '#');
     expect(req.session.fileErrors).toHaveLength(0);
   });
 

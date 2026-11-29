@@ -58,7 +58,7 @@ const getSectionSummaryList = (rows: SummaryListRow[], content: PageContent): Go
             actions: {
               items: [
                 {
-                  href: changeUrl, //
+                  href: changeUrl + '?check-answers',
                   text: content.change as string,
                   visuallyHiddenText: `${item.key}`,
                 },

@@ -16,10 +16,12 @@ const stepForms: Record<string, Form> = {};
   for (const step of sequence) {
     const stepContentFile = `${dir}${step.url}/content.ts`;
     if (fs.existsSync(stepContentFile)) {
-      const content = require(stepContentFile);
+      const content: { form: FormContent } = require(stepContentFile);
 
       if (content.form) {
-        stepForms[step.url] = new Form(content.form.fields);
+        // FIXME: this cast to `any` is clearly a bad idea, but this code is currently unused
+        // Either delete this code or handle the case where `fields` is a function.
+        stepForms[step.url] = new Form(content.form.fields as any);
       }
     }
   }
@@ -70,12 +72,9 @@ export const getNextStepUrl = (req: AppRequest, data: Partial<Case>): string => 
   if ((req.body as any).saveAsDraft) {
     return SUBJECT_DETAILS;
   }
-  const { path, queryString } = getPathAndQueryString(req);
-  const nextStep = [...edgecaseSequence].find(s => s.url === path);
+  const currentStep = [...edgecaseSequence].find(s => s.url === req.path);
 
-  const url = nextStep ? nextStep.getNextStep(data) : SUBJECT_DETAILS;
-
-  return `${url}${queryString}`;
+  return currentStep ? currentStep.getNextStep(data) : SUBJECT_DETAILS;
 };
 
 const getPathAndQueryString = (req: AppRequest): { path: string; queryString: string } => {

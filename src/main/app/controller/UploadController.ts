@@ -137,12 +137,7 @@ export class UploadController extends PostController<AnyObject> {
           eventTrigger.token
         );
 
-        req.session.save(err => {
-          if (err) {
-            throw err;
-          }
-          res.redirect(this.getNextPageRedirectUrl());
-        });
+        this.redirect(req, res, this.getNextPageRedirectUrl());
       } catch (error) {
         logger.error(error);
         this.createUploadedFileError(req, res, chooseFileLink, 'UPLOAD_DELETE_FAIL_ERROR');
@@ -234,12 +229,7 @@ export class UploadController extends PostController<AnyObject> {
     }
 
     if (req.session.errors?.length) {
-      req.session.save(err => {
-        if (err) {
-          throw err;
-        }
-        res.redirect(this.getCurrentPageRedirectUrl());
-      });
+      this.redirect(req, res, this.getCurrentPageRedirectUrl());
     } else if (saveAndContinue) {
       await this.postDocumentUploader(req, res);
     } else if (isNull(req.files)) {
