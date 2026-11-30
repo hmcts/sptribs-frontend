@@ -1,3 +1,8 @@
 {% extends "common/template.njk" %}
 
-{% block backLink %}{% endblock %}
+{% block backLink %}
+  {# Only show the back link if checkAnswers is true #}
+  {% if checkAnswers %}
+    {{ super() }}
+  {% endif %}
+{% endblock %}
