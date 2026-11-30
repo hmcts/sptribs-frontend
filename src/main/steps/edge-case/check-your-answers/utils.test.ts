@@ -25,6 +25,7 @@ describe('upload-addition-documents > check-your-answers', () => {
                   {
                     href: '/full-name?check-answers',
                     text: 'change',
+                    attributes: { 'data-cya-change-link': true },
                     visuallyHiddenText: 'Subject’s name',
                   },
                 ],
@@ -38,6 +39,7 @@ describe('upload-addition-documents > check-your-answers', () => {
                   {
                     href: '/date-of-birth?check-answers',
                     text: 'change',
+                    attributes: { 'data-cya-change-link': true },
                     visuallyHiddenText: 'Subject’s DoB',
                   },
                 ],
@@ -51,6 +53,7 @@ describe('upload-addition-documents > check-your-answers', () => {
                   {
                     href: '/address/manual?check-answers',
                     text: 'change',
+                    attributes: { 'data-cya-change-link': true },
                     visuallyHiddenText: 'Address',
                   },
                 ],
@@ -64,6 +67,7 @@ describe('upload-addition-documents > check-your-answers', () => {
                   {
                     href: '/contact-preferences?check-answers',
                     text: 'change',
+                    attributes: { 'data-cya-change-link': true },
                     visuallyHiddenText: 'Who should receive emails about the application',
                   },
                 ],
@@ -77,6 +81,7 @@ describe('upload-addition-documents > check-your-answers', () => {
                   {
                     href: '/subject-contact-details?check-answers',
                     text: 'change',
+                    attributes: { 'data-cya-change-link': true },
                     visuallyHiddenText: 'Email address of the person named on the application',
                   },
                 ],
@@ -90,6 +95,7 @@ describe('upload-addition-documents > check-your-answers', () => {
                   {
                     href: '/contact-details?check-answers',
                     text: 'change',
+                    attributes: { 'data-cya-change-link': true },
                     visuallyHiddenText: 'Contact number of the person named on the application',
                   },
                 ],
@@ -120,6 +126,7 @@ describe('upload-addition-documents > named owner > check-your-answers', () => {
                   {
                     href: '/full-name?check-answers',
                     text: 'change',
+                    attributes: { 'data-cya-change-link': true },
                     visuallyHiddenText: 'Subject’s name',
                   },
                 ],
@@ -133,6 +140,7 @@ describe('upload-addition-documents > named owner > check-your-answers', () => {
                   {
                     href: '/date-of-birth?check-answers',
                     text: 'change',
+                    attributes: { 'data-cya-change-link': true },
                     visuallyHiddenText: 'Subject’s DoB',
                   },
                 ],
@@ -146,6 +154,7 @@ describe('upload-addition-documents > named owner > check-your-answers', () => {
                   {
                     href: '/address/manual?check-answers',
                     text: 'change',
+                    attributes: { 'data-cya-change-link': true },
                     visuallyHiddenText: 'Address',
                   },
                 ],
@@ -159,6 +168,7 @@ describe('upload-addition-documents > named owner > check-your-answers', () => {
                   {
                     href: '/contact-preferences?check-answers',
                     text: 'change',
+                    attributes: { 'data-cya-change-link': true },
                     visuallyHiddenText: 'Who should receive emails about the application',
                   },
                 ],
@@ -172,6 +182,7 @@ describe('upload-addition-documents > named owner > check-your-answers', () => {
                   {
                     href: '/subject-contact-details?check-answers',
                     text: 'change',
+                    attributes: { 'data-cya-change-link': true },
                     visuallyHiddenText: 'Email address of the person named on the application',
                   },
                 ],
@@ -185,6 +196,7 @@ describe('upload-addition-documents > named owner > check-your-answers', () => {
                   {
                     href: '/contact-details?check-answers',
                     text: 'change',
+                    attributes: { 'data-cya-change-link': true },
                     visuallyHiddenText: 'Contact number of the person named on the application',
                   },
                 ],
@@ -215,6 +227,7 @@ describe('upload-addition-documents > named owner and both > named owner > check
                   {
                     href: '/full-name?check-answers',
                     text: 'change',
+                    attributes: { 'data-cya-change-link': true },
                     visuallyHiddenText: 'Subject’s name',
                   },
                 ],
@@ -228,6 +241,7 @@ describe('upload-addition-documents > named owner and both > named owner > check
                   {
                     href: '/date-of-birth?check-answers',
                     text: 'change',
+                    attributes: { 'data-cya-change-link': true },
                     visuallyHiddenText: 'Subject’s DoB',
                   },
                 ],
@@ -241,6 +255,7 @@ describe('upload-addition-documents > named owner and both > named owner > check
                   {
                     href: '/address/manual?check-answers',
                     text: 'change',
+                    attributes: { 'data-cya-change-link': true },
                     visuallyHiddenText: 'Address',
                   },
                 ],
@@ -254,6 +269,7 @@ describe('upload-addition-documents > named owner and both > named owner > check
                   {
                     href: '/contact-preferences?check-answers',
                     text: 'change',
+                    attributes: { 'data-cya-change-link': true },
                     visuallyHiddenText: 'Who should receive emails about the application',
                   },
                 ],
@@ -267,6 +283,7 @@ describe('upload-addition-documents > named owner and both > named owner > check
                   {
                     href: '/subject-contact-details?check-answers',
                     text: 'change',
+                    attributes: { 'data-cya-change-link': true },
                     visuallyHiddenText: 'Email address of the person named on the application',
                   },
                 ],
@@ -280,6 +297,7 @@ describe('upload-addition-documents > named owner and both > named owner > check
                   {
                     href: '/contact-details?check-answers',
                     text: 'change',
+                    attributes: { 'data-cya-change-link': true },
                     visuallyHiddenText: 'Contact number of the person named on the application',
                   },
                 ],
@@ -293,6 +311,7 @@ describe('upload-addition-documents > named owner and both > named owner > check
                   {
                     href: '/contact-details?check-answers',
                     text: 'change',
+                    attributes: { 'data-cya-change-link': true },
                     visuallyHiddenText: 'Contact number of the person named on the application',
                   },
                 ],
@@ -323,6 +342,7 @@ describe('Additional Form Summary > check-your-answers', () => {
                   {
                     href: '/full-name?check-answers',
                     text: 'change',
+                    attributes: { 'data-cya-change-link': true },
                     visuallyHiddenText: 'Subject’s name',
                   },
                 ],
@@ -354,6 +374,7 @@ describe('Other information > check-your-answers', () => {
                   {
                     href: '/full-name?check-answers',
                     text: 'change',
+                    attributes: { 'data-cya-change-link': true },
                     visuallyHiddenText: 'Subject’s name',
                   },
                 ],
@@ -384,6 +405,7 @@ describe('Form Summary > check-your-answers', () => {
                   {
                     href: '/full-name?check-answers',
                     text: 'change',
+                    attributes: { 'data-cya-change-link': true },
                     visuallyHiddenText: 'Subject’s name',
                   },
                 ],
@@ -415,6 +437,7 @@ describe('Other information > check-your-answers no documents', () => {
                   {
                     href: '/full-name?check-answers',
                     text: 'change',
+                    attributes: { 'data-cya-change-link': true },
                     visuallyHiddenText: 'Subject’s name',
                   },
                 ],
@@ -450,6 +473,7 @@ describe('Representation Summary > check-your-answers', () => {
                   {
                     href: '/representation?check-answers',
                     text: 'change',
+                    attributes: { 'data-cya-change-link': true },
                     visuallyHiddenText: 'Is there a representative named on completed tribunal form?',
                   },
                 ],
@@ -463,6 +487,7 @@ describe('Representation Summary > check-your-answers', () => {
                   {
                     href: '/representation-qualified?check-answers',
                     text: 'change',
+                    attributes: { 'data-cya-change-link': true },
                     visuallyHiddenText: 'Is the named representative legally qualified?',
                   },
                 ],
@@ -496,6 +521,7 @@ describe('Representation Summary > check-your-answers', () => {
                   {
                     href: '/representation?check-answers',
                     text: 'change',
+                    attributes: { 'data-cya-change-link': true },
                     visuallyHiddenText: 'Is there a representative named on completed tribunal form?',
                   },
                 ],
@@ -529,6 +555,7 @@ describe('cica-reference-number > check-your-answers', () => {
                   {
                     href: '/cica-reference-number?check-answers',
                     text: 'change',
+                    attributes: { 'data-cya-change-link': true },
                     visuallyHiddenText: 'CICA reference number',
                   },
                 ],
@@ -562,6 +589,7 @@ describe('cica-decision-date > check-your-answers', () => {
                   {
                     href: '/cica-decision-date?check-answers',
                     text: 'change',
+                    attributes: { 'data-cya-change-link': true },
                     visuallyHiddenText: 'Date of CICA initial review decision letter',
                   },
                 ],

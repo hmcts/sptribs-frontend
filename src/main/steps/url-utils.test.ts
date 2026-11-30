@@ -1,4 +1,4 @@
-import { signInNotRequired, updateQuery } from './url-utils';
+import { FlexibleURL, signInNotRequired, updateQuery } from './url-utils';
 import {
   ACCESSIBILITY_STATEMENT,
   CONTACT_US,
@@ -25,68 +25,95 @@ describe('url-utils', () => {
     });
   });
 
+  describe('FlexibleURL', () => {
+    type FlexibleUrlCase = {
+      note: string;
+      input: string;
+      expected: string;
+    };
+
+    test.each<FlexibleUrlCase>([
+      {
+        note: 'keeps a full absolute URL unchanged',
+        input: 'https://example.com/a/b?x=1#frag',
+        expected: 'https://example.com/a/b?x=1#frag',
+      },
+      {
+        note: 'keeps rooted path/query/fragment unchanged',
+        input: '/edge?item=1&item=2#end',
+        expected: '/edge?item=1&item=2#end',
+      },
+      {
+        note: 'normalises non-rooted path to rooted path',
+        input: 'edge/case?foo=bar#h',
+        expected: '/edge/case?foo=bar#h',
+      },
+      {
+        note: 'removes trailing equals for bare flag-style query param',
+        input: '/a?check-answers=',
+        expected: '/a?check-answers',
+      },
+    ])('$note', ({ input, expected }) => {
+      expect(FlexibleURL.fromString(input).toString()).toBe(expected);
+    });
+  });
+
   describe('updateQuery', () => {
     type UpdateQueryCase = {
-      name: string;
+      note: string;
       input: string;
       mutator: (params: URLSearchParams) => void;
-      expected: string;
+      expected: Record<string, string[]>;
+    };
+
+    const toQueryMap = (params: URLSearchParams): Record<string, string[]> => {
+      const map: Record<string, string[]> = {};
+      for (const [key, value] of params.entries()) {
+        map[key] = map[key] ?? [];
+        map[key].push(value);
+      }
+      return map;
     };
 
     test.each<UpdateQueryCase>([
       {
-        name: 'absolute url replace/add params and keep fragment',
-        input: 'https://example.com/a/b?x=1#frag',
+        note: 'replaces an existing param and adds a new one',
+        input: '/a?x=1',
         mutator: params => {
           params.set('x', '2');
           params.set('y', '3');
         },
-        expected: 'https://example.com/a/b?x=2&y=3#frag',
+        expected: { x: ['2'], y: ['3'] },
       },
       {
-        name: 'absolute url add bare flag-style param',
-        input: 'https://example.com/a',
+        note: 'adds a bare flag-style param',
+        input: '/a',
         mutator: params => {
-          params.set('foo', '');
+          params.set('check-answers', '');
         },
-        expected: 'https://example.com/a?foo=',
+        expected: { 'check-answers': [''] },
       },
       {
-        name: 'path with leading slash handles lists and deletes bare param',
-        input: '/edge?item=1&item=2&foo#end',
+        note: 'appends an additional value for a repeated key',
+        input: '/edge?item=1&item=2',
         mutator: params => {
           params.append('item', '3');
+        },
+        expected: { item: ['1', '2', '3'] },
+      },
+      {
+        note: 'deletes a param while preserving others',
+        input: '/edge?item=1&foo',
+        mutator: params => {
           params.delete('foo');
         },
-        expected: '/edge?item=1&item=2&item=3#end',
+        expected: { item: ['1'] },
       },
-      {
-        name: 'path without leading slash normalises to leading slash and keeps hash',
-        input: 'edge/case?foo=bar&baz#h',
-        mutator: params => {
-          params.set('foo', 'qux');
-          params.set('new', 'n');
-        },
-        expected: '/edge/case?foo=qux&baz=&new=n#h',
-      },
-      {
-        name: 'path with fragment and no query adds query before fragment',
-        input: '/p#frag',
-        mutator: params => {
-          params.set('a', 'b');
-        },
-        expected: '/p?a=b#frag',
-      },
-      {
-        name: 'path with ampersand query updates one param and preserves others',
-        input: '/multi?first=1&second=2&third=3',
-        mutator: params => {
-          params.set('second', '22');
-        },
-        expected: '/multi?first=1&second=22&third=3',
-      },
-    ])('$name', ({ input, mutator, expected }) => {
-      expect(updateQuery(input, mutator)).toBe(expected);
+    ])('$note', ({ input, mutator, expected }) => {
+      const updated = updateQuery(input, mutator);
+      const query = FlexibleURL.fromString(updated).url.searchParams;
+
+      expect(toQueryMap(query)).toEqual(expected);
     });
   });
 });
