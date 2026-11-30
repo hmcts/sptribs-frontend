@@ -7,7 +7,7 @@ import { Form, FormContent } from '../app/form/Form';
 
 import { Step } from './constants';
 import { edgecaseSequence } from './edge-case/edgecaseSequence';
-import { EDGE_CASE_URL, SUBJECT_DETAILS } from './urls';
+import { CHECK_YOUR_ANSWERS, EDGE_CASE_URL, SUBJECT_DETAILS } from './urls';
 
 const stepForms: Record<string, Form> = {};
 
@@ -72,9 +72,22 @@ export const getNextStepUrl = (req: AppRequest, data: Partial<Case>): string => 
   if ((req.body as any).saveAsDraft) {
     return SUBJECT_DETAILS;
   }
-  const currentStep = [...edgecaseSequence].find(s => s.url === req.path);
+  const currentStepIndex = edgecaseSequence.findIndex(s => s.url === req.path);
+  if (currentStepIndex === -1) {
+    return SUBJECT_DETAILS;
+  }
 
-  return currentStep ? currentStep.getNextStep(data) : SUBJECT_DETAILS;
+  const currentStep = edgecaseSequence[currentStepIndex];
+
+  if ('check-answers' in req.query) {
+    // In a CYA flow. Find the next step in the list of pages to visit.
+    const pagesToVisitInCya = [...(req.session.pagesToVisitInCya ?? []), CHECK_YOUR_ANSWERS];
+    const remainingSteps = edgecaseSequence.slice(currentStepIndex + 1);
+    const nextStep = remainingSteps.find(step => pagesToVisitInCya.includes(step.url));
+    return nextStep ? nextStep.url : CHECK_YOUR_ANSWERS;
+  }
+
+  return currentStep.getNextStep(data);
 };
 
 const getPathAndQueryString = (req: AppRequest): { path: string; queryString: string } => {

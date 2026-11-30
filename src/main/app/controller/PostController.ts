@@ -172,7 +172,7 @@ export class PostController<T extends AnyObject> {
   }
 
   protected maybeAddCheckAnswersQueryParam(req: AppRequest, url: string): string {
-    if ('check-answers' in req.query) {
+    if ('check-answers' in req.query && url !== CHECK_YOUR_ANSWERS) {
       return updateQuery(url, params => params.set('check-answers', ''));
     }
     return url;
