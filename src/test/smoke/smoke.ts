@@ -63,3 +63,29 @@ describe('Start now should redirect to IDAM', () => {
     expect(second.headers.location).toContain('idam');
   });
 });
+
+describe('Apple touch icons', () => {
+  test('serves both root icons without sign-in', async () => {
+    const iconPaths = [
+      '/assets/images/govuk-icon-180.png',
+      '/apple-touch-icon.png',
+      '/apple-touch-icon-precomposed.png',
+    ];
+    const [govukIcon, ...rootIcons] = await Promise.all(
+      iconPaths.map(iconPath =>
+        axios.get(new URL(iconPath, process.env.TEST_URL).toString(), {
+          maxRedirects: 0,
+          responseType: 'arraybuffer',
+        })
+      )
+    );
+
+    for (const icon of [govukIcon, ...rootIcons]) {
+      expect(icon.status).toBe(200);
+      expect(icon.headers['content-type']).toBe('image/png');
+    }
+    for (const icon of rootIcons) {
+      expect(icon.data).toEqual(govukIcon.data);
+    }
+  });
+});
