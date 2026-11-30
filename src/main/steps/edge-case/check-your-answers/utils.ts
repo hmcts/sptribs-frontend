@@ -3,6 +3,7 @@ import { CaseWithId } from '../../../app/case/case';
 import { YesOrNo } from '../../../app/case/definition';
 import { PageContent } from '../../../app/controller/GetController';
 import * as Urls from '../../../steps/urls';
+import { updateQuery } from '../../url-utils';
 
 interface GovUkNunjucksSummary {
   key: {
@@ -58,8 +59,9 @@ const getSectionSummaryList = (rows: SummaryListRow[], content: PageContent): Go
             actions: {
               items: [
                 {
-                  href: changeUrl + '?check-answers',
+                  href: updateQuery(changeUrl, params => params.set('check-answers', '')),
                   text: content.change as string,
+                  attributes: { 'data-cya-change-link': true },
                   visuallyHiddenText: `${item.key}`,
                 },
               ],

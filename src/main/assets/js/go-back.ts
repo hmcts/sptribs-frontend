@@ -24,6 +24,12 @@ if (submitButton) {
   submitButton.onclick = onSubmitButtonPressed;
 }
 
+const CYA_CHANGE_LINK_ATTRIBUTE = 'data-cya-change-link';
+document.querySelectorAll(`a[${CYA_CHANGE_LINK_ATTRIBUTE}]`).forEach(element => {
+  const link = element as HTMLAnchorElement;
+  link.addEventListener('click', onSubmitButtonPressed);
+});
+
 window.onload = onLoad;
 
 /**
