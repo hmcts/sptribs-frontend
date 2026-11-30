@@ -1,5 +1,5 @@
 import { Case, CaseDate, formFieldsToCaseMapping, formatCase } from './case';
-import { CaseData } from './definition';
+import { CaseData, YesOrNo } from './definition';
 
 export type OrNull<T> = { [K in keyof T]: T[K] | null };
 
@@ -17,6 +17,24 @@ export const fields: ToApiConverters = {
   }),
   initialCicaDecisionDate: (data: Case) => ({
     cicCaseInitialCicaDecisionDate: toApiDate(data.initialCicaDecisionDate),
+  }),
+  // Clear out representation details if the user has indicated they do not have representation
+  representationQualified: (data: Case) => ({
+    dssCaseDataRepresentationQualified: data.representation === YesOrNo.YES ? data.representationQualified : null,
+  }),
+  representativeFullName: (data: Case) => ({
+    dssCaseDataRepresentativeFullName: data.representation === YesOrNo.YES ? data.representativeFullName : null,
+  }),
+  representativeOrganisationName: (data: Case) => ({
+    dssCaseDataRepresentativeOrganisationName:
+      data.representation === YesOrNo.YES ? data.representativeOrganisationName : null,
+  }),
+  representativeContactNumber: (data: Case) => ({
+    dssCaseDataRepresentativeContactNumber:
+      data.representation === YesOrNo.YES ? data.representativeContactNumber : null,
+  }),
+  representativeEmailAddress: (data: Case) => ({
+    dssCaseDataRepresentativeEmailAddress: data.representation === YesOrNo.YES ? data.representativeEmailAddress : null,
   }),
 };
 

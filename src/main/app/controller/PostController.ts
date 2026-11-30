@@ -84,6 +84,7 @@ export class PostController<T extends AnyObject> {
 
     this.redirect(req, res);
   }
+
   async createCase(req: AppRequest<T>): Promise<CaseWithId | PromiseLike<CaseWithId>> {
     try {
       req.session.userCase = await req.locals.api.createCase(req.session.userCase);
