@@ -185,12 +185,8 @@ class SubmittedFromEntry {
 }
 
 /** Remove any non-whitelisted query parameters (?), and any fragments (#). */
-function sanitizeUrl<T extends PreviousEntry | SubmittedFromEntry | FlexibleURL | URL>(url: T): T {
-  if (url instanceof PreviousEntry) {
-    return new PreviousEntry(sanitizeUrl(url.to), sanitizeUrl(url.from)) as T;
-  } else if (url instanceof SubmittedFromEntry) {
-    return new SubmittedFromEntry(sanitizeUrl(url.url)) as T;
-  } else if (url instanceof FlexibleURL) {
+function sanitizeUrl<T extends FlexibleURL | URL>(url: T): T {
+  if (url instanceof FlexibleURL) {
     return new FlexibleURL(sanitizeUrl(url.url)) as T;
   } else {
     const sanitizedUrl = new URL(url);

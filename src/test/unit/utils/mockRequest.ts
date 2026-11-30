@@ -63,8 +63,8 @@ export const mockRequest = ({
       },
     },
     cookies,
-    path: path ?? '/request',
-    url: url ?? '/request',
-    originalUrl: originalUrl ?? '/request',
+    path: path || '/request',
+    url: url || '/request',
+    originalUrl: originalUrl || '/request',
     logout: jest.fn(),
   }) as unknown as AppRequest;
