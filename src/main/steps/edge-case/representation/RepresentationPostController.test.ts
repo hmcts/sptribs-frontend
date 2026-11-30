@@ -4,7 +4,12 @@ import { YesOrNo } from '../../../app/case/definition';
 import { Form } from '../../../app/form/Form';
 import { isFieldFilledIn } from '../../../app/form/validation';
 import * as steps from '../../../steps';
-import { CICA_REFERENCE_NUMBER, REPRESENTATION_QUALIFIED } from '../../urls';
+import {
+  CHECK_YOUR_ANSWERS,
+  CICA_REFERENCE_NUMBER,
+  REPRESENTATION_QUALIFIED,
+  REPRESENTATIVES_DETAILS,
+} from '../../urls';
 
 import RepresentationPostController from './representationPostController';
 
@@ -158,5 +163,74 @@ describe('RepresentationPostController', () => {
     expect(getNextStepUrlMock).not.toHaveBeenCalled();
     expect(res.redirect).toHaveBeenCalledWith(CICA_REFERENCE_NUMBER + '#');
     expect(fieldsFn).toHaveBeenCalledWith(req.session.userCase);
+  });
+
+  test('In CYA flow, No -> Yes queues representation follow-up pages and redirects to representation-qualified', async () => {
+    const mockForm = {
+      fields: {
+        representation: {
+          type: 'radios',
+          values: [
+            { label: l => l.no, value: YesOrNo.YES },
+            { label: l => l.yes, value: YesOrNo.NO },
+          ],
+          validator: isFieldFilledIn,
+        },
+      },
+      submit: {
+        text: l => l.continue,
+      },
+    };
+    const controller = new RepresentationPostController(mockForm.fields);
+
+    const req = mockRequest({
+      body: { representation: YesOrNo.YES },
+      query: { 'check-answers': '' },
+      userCase: { representation: YesOrNo.NO },
+      path: '/representation',
+      url: '/representation?check-answers',
+      originalUrl: '/representation?check-answers',
+    });
+
+    const res = mockResponse();
+    await controller.post(req, res);
+
+    expect(req.session.pagesToVisitInCya).toEqual([REPRESENTATION_QUALIFIED, REPRESENTATIVES_DETAILS]);
+    expect(getNextStepUrlMock).toHaveBeenCalled();
+    expect(res.redirect).toHaveBeenCalledWith(`${REPRESENTATION_QUALIFIED}?check-answers#`);
+  });
+
+  test('In CYA flow, does not queue extra pages when answer is not No -> Yes', async () => {
+    const mockForm = {
+      fields: {
+        representation: {
+          type: 'radios',
+          values: [
+            { label: l => l.no, value: YesOrNo.YES },
+            { label: l => l.yes, value: YesOrNo.NO },
+          ],
+          validator: isFieldFilledIn,
+        },
+      },
+      submit: {
+        text: l => l.continue,
+      },
+    };
+    const controller = new RepresentationPostController(mockForm.fields);
+
+    const req = mockRequest({
+      body: { representation: YesOrNo.NO },
+      query: { 'check-answers': '' },
+      userCase: { representation: YesOrNo.YES },
+      path: '/representation',
+      url: '/representation?check-answers',
+      originalUrl: '/representation?check-answers',
+    });
+    const res = mockResponse();
+    await controller.post(req, res);
+
+    expect(req.session.pagesToVisitInCya).toBeUndefined();
+    expect(getNextStepUrlMock).toHaveBeenCalled();
+    expect(res.redirect).toHaveBeenCalledWith(CHECK_YOUR_ANSWERS + '#');
   });
 });

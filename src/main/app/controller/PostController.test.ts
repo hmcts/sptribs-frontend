@@ -2,7 +2,7 @@ import { mockRequest } from '../../../test/unit/utils/mockRequest';
 import { mockResponse } from '../../../test/unit/utils/mockResponse';
 import { FormContent } from '../../app/form/Form';
 import * as steps from '../../steps';
-import { CICA_REFERENCE_NUMBER, CONTACT_DETAILS, SUBJECT_CONTACT_DETAILS } from '../../steps/urls'; //TOOK out CONTACT_DETAILS for EMAIL_ADDRESS RB
+import { CHECK_YOUR_ANSWERS, CICA_REFERENCE_NUMBER, CONTACT_DETAILS, SUBJECT_CONTACT_DETAILS } from '../../steps/urls'; //TOOK out CONTACT_DETAILS for EMAIL_ADDRESS RB
 import { CITIZEN_CIC_CREATE_CASE, CITIZEN_CIC_SUBMIT_CASE, CITIZEN_CIC_UPDATE_CASE } from '../case/definition';
 import { isPhoneNoValid } from '../form/validation';
 
@@ -404,5 +404,25 @@ describe('PostController', () => {
 
       expect(eventName).toBeUndefined();
     });
+  });
+
+  test('redirect preserves check-answers query param', () => {
+    const controller = new PostController(mockFormContent.fields);
+    const req = mockRequest({ query: { 'check-answers': '' } });
+    const res = mockResponse();
+
+    controller.redirect(req, res, '/next-step');
+
+    expect(res.redirect).toHaveBeenCalledWith('/next-step?check-answers#');
+  });
+
+  test('redirect does not preserve check-answers query param when redirect target is check-your-answers', () => {
+    const controller = new PostController(mockFormContent.fields);
+    const req = mockRequest({ query: { 'check-answers': '' } });
+    const res = mockResponse();
+
+    controller.redirect(req, res, CHECK_YOUR_ANSWERS);
+
+    expect(res.redirect).toHaveBeenCalledWith(CHECK_YOUR_ANSWERS + '#');
   });
 });

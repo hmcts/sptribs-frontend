@@ -19,8 +19,8 @@ export const signInNotRequired = (reqPath: string): boolean =>
  * Internally, a dummy hostname is used for the latter, but this is stripped when converting to string.
  */
 export class FlexibleURL {
-  private static DUMMY_HOSTNAME = 'placeholder.invalid';
-  private static DUMMY_BASE = `https://${FlexibleURL.DUMMY_HOSTNAME}`;
+  private static readonly DUMMY_HOSTNAME = 'placeholder.invalid';
+  private static readonly DUMMY_BASE = `https://${FlexibleURL.DUMMY_HOSTNAME}`;
 
   public url: URL;
 

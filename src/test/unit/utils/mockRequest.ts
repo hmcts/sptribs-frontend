@@ -10,6 +10,9 @@ export const mockRequest = ({
   query = {},
   fileErrors = [],
   locals = {},
+  path = '',
+  url = '',
+  originalUrl = '',
 } = {}): AppRequest =>
   ({
     headers: { 'accept-language': 'en', ...headers },
@@ -60,8 +63,8 @@ export const mockRequest = ({
       },
     },
     cookies,
-    path: '/request',
-    url: '/request',
-    originalUrl: '/request',
+    path: path ?? '/request',
+    url: url ?? '/request',
+    originalUrl: originalUrl ?? '/request',
     logout: jest.fn(),
   }) as unknown as AppRequest;
