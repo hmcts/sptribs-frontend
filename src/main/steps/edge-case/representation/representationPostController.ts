@@ -36,6 +36,9 @@ export default class RepresentationPostController extends PostController<AnyObje
       if (oldAnswer !== YesOrNo.YES && newAnswer === YesOrNo.YES) {
         // No -> Yes. User needs to complete or review the other representation pages.
         req.session.pagesToVisitInCya = [REPRESENTATION_QUALIFIED, REPRESENTATIVES_DETAILS];
+      } else if (newAnswer === YesOrNo.NO) {
+        // anything -> No. User no longer needs to complete or review the other representation pages.
+        req.session.pagesToVisitInCya = [];
       }
       this.redirect(req, res);
       return;

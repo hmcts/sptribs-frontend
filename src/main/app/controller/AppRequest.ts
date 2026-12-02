@@ -37,8 +37,8 @@ export interface AppSession extends Session {
   returnUrl?: string;
   cookieStorageMessage?: boolean;
   /**
-   * Pages that the user should visit before returning to check-your-answers page, when in a ?check-answers flow.
-   * The order of this list is the order the pages will be visited in.
+   * Unordered list of pages that the user should visit before returning to check-your-answers page,
+   * when in a ?check-answers flow.
    */
   pagesToVisitInCya?: string[];
 }

@@ -168,7 +168,37 @@ describe('RepresentationPostController', () => {
     expect(fieldsFn).toHaveBeenCalledWith(savedCase);
   });
 
-  test('In CYA flow, No -> Yes queues representation follow-up pages and redirects to representation-qualified', async () => {
+  test.each([
+    {
+      name: 'No -> Yes queues representation follow-up pages and redirects to representation-qualified',
+      previousRepresentation: YesOrNo.NO,
+      updatedRepresentation: YesOrNo.YES,
+      expectedPagesToVisitInCya: [REPRESENTATION_QUALIFIED, REPRESENTATIVES_DETAILS],
+      expectedRedirect: `${REPRESENTATION_QUALIFIED}?check-answers#`,
+    },
+    {
+      name: 'Yes -> No clears representation follow-up pages and redirects back to check-your-answers',
+      previousRepresentation: YesOrNo.YES,
+      updatedRepresentation: YesOrNo.NO,
+      expectedPagesToVisitInCya: [],
+      expectedRedirect: CHECK_YOUR_ANSWERS + '#',
+    },
+    {
+      name: 'Yes -> Yes without follow-up pages makes no change to follow-up-pages',
+      previousRepresentation: YesOrNo.YES,
+      updatedRepresentation: YesOrNo.YES,
+      expectedPagesToVisitInCya: [],
+      expectedRedirect: CHECK_YOUR_ANSWERS + '#',
+    },
+    {
+      name: 'Yes -> Yes with follow-up pages makes no change to follow-up-pages',
+      previousRepresentation: YesOrNo.YES,
+      updatedRepresentation: YesOrNo.YES,
+      initialPagesToVisitInCya: [REPRESENTATION_QUALIFIED, REPRESENTATIVES_DETAILS],
+      expectedPagesToVisitInCya: [REPRESENTATION_QUALIFIED, REPRESENTATIVES_DETAILS],
+      expectedRedirect: `${REPRESENTATION_QUALIFIED}?check-answers#`,
+    },
+  ])('In CYA flow, $name', async testCase => {
     const mockForm = {
       fields: {
         representation: {
@@ -187,53 +217,20 @@ describe('RepresentationPostController', () => {
     const controller = new RepresentationPostController(mockForm.fields);
 
     const req = mockRequest({
-      body: { representation: YesOrNo.YES },
+      body: { representation: testCase.updatedRepresentation },
       query: { 'check-answers': '' },
-      userCase: { representation: YesOrNo.NO },
-      path: '/representation',
-      url: '/representation?check-answers',
-      originalUrl: '/representation?check-answers',
+      userCase: { representation: testCase.previousRepresentation },
+      path: REPRESENTATION,
+      url: `${REPRESENTATION}?check-answers`,
+      originalUrl: `${REPRESENTATION}?check-answers`,
     });
+    req.session.pagesToVisitInCya = testCase.initialPagesToVisitInCya ?? [];
 
     const res = mockResponse();
     await controller.post(req, res);
 
-    expect(req.session.pagesToVisitInCya).toEqual([REPRESENTATION_QUALIFIED, REPRESENTATIVES_DETAILS]);
+    expect(req.session.pagesToVisitInCya).toEqual(testCase.expectedPagesToVisitInCya);
     expect(getNextStepUrlMock).toHaveBeenCalled();
-    expect(res.redirect).toHaveBeenCalledWith(`${REPRESENTATION_QUALIFIED}?check-answers#`);
-  });
-
-  test('In CYA flow, does not queue extra pages when answer is not No -> Yes', async () => {
-    const mockForm = {
-      fields: {
-        representation: {
-          type: 'radios',
-          values: [
-            { label: l => l.no, value: YesOrNo.YES },
-            { label: l => l.yes, value: YesOrNo.NO },
-          ],
-          validator: isFieldFilledIn,
-        },
-      },
-      submit: {
-        text: l => l.continue,
-      },
-    };
-    const controller = new RepresentationPostController(mockForm.fields);
-
-    const req = mockRequest({
-      body: { representation: YesOrNo.NO },
-      query: { 'check-answers': '' },
-      userCase: { representation: YesOrNo.YES },
-      path: '/representation',
-      url: '/representation?check-answers',
-      originalUrl: '/representation?check-answers',
-    });
-    const res = mockResponse();
-    await controller.post(req, res);
-
-    expect(req.session.pagesToVisitInCya).toBeUndefined();
-    expect(getNextStepUrlMock).toHaveBeenCalled();
-    expect(res.redirect).toHaveBeenCalledWith(CHECK_YOUR_ANSWERS + '#');
+    expect(res.redirect).toHaveBeenCalledWith(testCase.expectedRedirect);
   });
 });
