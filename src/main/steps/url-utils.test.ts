@@ -1,4 +1,4 @@
-import { FlexibleURL, signInNotRequired, updateQuery } from './url-utils';
+import { FlexibleURL, sanitizeUrl, signInNotRequired, updateQuery } from './url-utils';
 import {
   ACCESSIBILITY_STATEMENT,
   CONTACT_US,
@@ -114,6 +114,45 @@ describe('url-utils', () => {
       const query = FlexibleURL.fromString(updated).url.searchParams;
 
       expect(toQueryMap(query)).toEqual(expected);
+    });
+  });
+
+  describe('sanitizeUrl', () => {
+    type SanitizeUrlCase = {
+      note: string;
+      input: FlexibleURL | URL;
+      whitelist: string[];
+      expected: string;
+    };
+
+    test.each<SanitizeUrlCase>([
+      {
+        note: 'keeps only whitelisted param when last of several',
+        input: FlexibleURL.fromString('/foo?a=1&b=2&check-answers#frag'),
+        whitelist: ['check-answers'],
+        expected: '/foo?check-answers',
+      },
+      {
+        note: 'removes all query params when none are whitelisted',
+        input: FlexibleURL.fromString('/foo?a=1&b=2#frag'),
+        whitelist: [],
+        expected: '/foo',
+      },
+      {
+        note: 'keeps whitelisted params and removes fragment for absolute URLs',
+        input: new URL('https://example.com/foo?a=1&check-answers#frag'),
+        whitelist: ['check-answers'],
+        expected: 'https://example.com/foo?check-answers=', // URL.toString keeps trailing =
+      },
+      {
+        note: 'keeps multiple whitelisted params in path URLs',
+        input: FlexibleURL.fromString('/foo?a=1&b=2&c=3#frag'),
+        whitelist: ['a', 'c'],
+        expected: '/foo?a=1&c=3',
+      },
+    ])('$note', ({ input, whitelist, expected }) => {
+      const result = sanitizeUrl(input, whitelist);
+      expect(result.toString()).toBe(expected);
     });
   });
 });

@@ -55,3 +55,21 @@ export const updateQuery = (input: string, mutator: (params: URLSearchParams) =>
   mutator(flexibleUrl.url.searchParams);
   return flexibleUrl.toString();
 };
+
+/** Remove any non-whitelisted query parameters (?), and any fragments (#). */
+export function sanitizeUrl<T extends FlexibleURL | URL>(url: T, whitelist: string[]): T {
+  if (url instanceof FlexibleURL) {
+    return new FlexibleURL(sanitizeUrl(url.url, whitelist)) as T;
+  } else {
+    const sanitizedUrl = new URL(url);
+    const newSearchParams = new URLSearchParams();
+    sanitizedUrl.searchParams.forEach((value, key) => {
+      if (whitelist.includes(key)) {
+        newSearchParams.set(key, value);
+      }
+    });
+    sanitizedUrl.search = newSearchParams.toString();
+    sanitizedUrl.hash = '';
+    return sanitizedUrl as T;
+  }
+}

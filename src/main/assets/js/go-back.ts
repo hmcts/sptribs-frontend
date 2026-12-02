@@ -1,4 +1,4 @@
-import { FlexibleURL } from '../../steps/url-utils';
+import { FlexibleURL, sanitizeUrl } from '../../steps/url-utils';
 
 const PREVIOUS_KEY = 'sptribs:dss:previousPages';
 const SUBMITTED_KEY = 'sptribs:dss:submittedFrom';
@@ -11,26 +11,29 @@ const NON_FORM_PAGES = [
 ];
 const WHITELISTED_QUERY_PARAMS = ['check-answers'];
 
-const backLink: HTMLAnchorElement | null = document.querySelector('.govuk-back-link');
-if (backLink) {
-  backLink.onclick = function (e) {
-    e.preventDefault();
-    onBackPressed();
-  };
+/** Set up the "back" link and submit button to use session storage to track the previous page. */
+export function initGoBack(): void {
+  const backLink: HTMLAnchorElement | null = document.querySelector('.govuk-back-link');
+  if (backLink) {
+    backLink.onclick = function (e) {
+      e.preventDefault();
+      onBackPressed(window.sessionStorage, window.location);
+    };
+  }
+
+  const submitButton: HTMLElement | null = document.getElementById('main-form-submit');
+  if (submitButton) {
+    submitButton.onclick = () => onSubmitButtonPressed(window.sessionStorage, window.location);
+  }
+
+  const CYA_CHANGE_LINK_ATTRIBUTE = 'data-cya-change-link';
+  document.querySelectorAll(`a[${CYA_CHANGE_LINK_ATTRIBUTE}]`).forEach(element => {
+    const link = element as HTMLAnchorElement;
+    link.addEventListener('click', () => onSubmitButtonPressed(window.sessionStorage, window.location));
+  });
+
+  window.onload = () => onLoad(window.sessionStorage, window.location);
 }
-
-const submitButton: HTMLElement | null = document.getElementById('main-form-submit');
-if (submitButton) {
-  submitButton.onclick = onSubmitButtonPressed;
-}
-
-const CYA_CHANGE_LINK_ATTRIBUTE = 'data-cya-change-link';
-document.querySelectorAll(`a[${CYA_CHANGE_LINK_ATTRIBUTE}]`).forEach(element => {
-  const link = element as HTMLAnchorElement;
-  link.addEventListener('click', onSubmitButtonPressed);
-});
-
-window.onload = onLoad;
 
 /**
  * Uses session storage to store the previous page for every page, in the format
@@ -38,15 +41,14 @@ window.onload = onLoad;
  * /url-1 was reached by submitting the form on /url-2, and /url-3 was reached by submitting the form on /url-4.
  * This function restores query parameters, but not fragments (hashes) when going back.
  */
-function onBackPressed() {
-  const previousPages = sessionStorage.getItem(PREVIOUS_KEY);
-  if (!previousPages) {
-    // Should not occur unless the user has directly typed the url, for example
-    location.assign('/');
-    return;
-  }
+export function onBackPressed(sessionStorage: Storage, location: Location): void {
+  const previousPages = sessionStorage.getItem(PREVIOUS_KEY) ?? '';
+  const previousPagesArray = previousPages
+    .split(',')
+    .map(s => s.trim())
+    .filter(Boolean)
+    .map(PreviousEntry.fromString);
 
-  const previousPagesArray = previousPages.split(',').map(PreviousEntry.fromString);
   if (
     previousPagesArray.some(
       p => p.to.url.pathname === '/application-submitted' && p.from.url.pathname === '/check-your-answers'
@@ -58,83 +60,61 @@ function onBackPressed() {
     return;
   }
 
-  let previousPage: FlexibleURL | undefined;
+  if (NON_FORM_PAGES.includes(location.pathname)) {
+    // Currently on a non-form page, so go back to the last "to" in the history.
+    const last = previousPagesArray[previousPagesArray.length - 1];
+    location.assign(last ? last.to.toString() : '/');
+    return;
+  }
 
-  for (let i = 0; i < previousPagesArray.length; i++) {
-    const to = previousPagesArray[i].to;
-    const from = previousPagesArray[i].from;
+  // Look for the *latest* entry where the "to" matches the current page.
+  for (let i = previousPagesArray.length - 1; i >= 0; i--) {
+    const { to, from } = previousPagesArray[i];
 
-    if (NON_FORM_PAGES.includes(location.pathname) && i === previousPagesArray.length - 1) {
-      // Currently on a non-form page, so go back to the last "to" in the history.
-      previousPage = to;
-      break;
-    } else if (to.url.pathname === location.pathname) {
+    if (to.url.pathname === location.pathname) {
       // Found the current page in the history, so go back to the "from" page.
-      previousPage = from;
       sessionStorage.setItem(
         PREVIOUS_KEY,
         previousPagesArray
-          .slice(0, previousPagesArray.length - 1)
+          // Also remove any entries after this one, since they are now stale.
+          .slice(0, i)
           .map(p => p.toString())
           .join(',')
       );
-      break;
+      location.assign(from.toString());
+      return;
     }
   }
 
-  if (previousPage) {
-    location.assign(previousPage.toString());
-  } else {
-    // Should not occur unless the user has directly typed the url, for example
-    location.assign('/');
-  }
+  // Current page not found in history, so go back to the root.
+  // This could happen if the user types URLs manually, for example.
+  location.assign('/');
 }
 
-function onSubmitButtonPressed() {
+export function onSubmitButtonPressed(sessionStorage: Storage, location: Location): void {
   const from = SubmittedFromEntry.fromString(location.href);
   sessionStorage.setItem(SUBMITTED_KEY, from.toString());
 }
 
-function onLoad() {
+export function onLoad(sessionStorage: Storage, location: Location): void {
   const submittedFrom = sessionStorage.getItem(SUBMITTED_KEY);
   if (!submittedFrom) {
     return;
   }
   const submittedFromUrl = FlexibleURL.fromString(submittedFrom);
 
-  const previousPages = sessionStorage.getItem(PREVIOUS_KEY);
-  if (!previousPages) {
-    // No back stack saved yet
-    if (submittedFromUrl.url.pathname !== location.pathname) {
-      // Create first entry - from submittedFrom to current page
-      const entry = new PreviousEntry(location.href, submittedFromUrl);
-      sessionStorage.setItem(PREVIOUS_KEY, entry.toString());
-    }
-    sessionStorage.setItem(SUBMITTED_KEY, '');
-    return;
-  }
+  const previousPages = sessionStorage.getItem(PREVIOUS_KEY) ?? '';
+  const previousPagesArray = previousPages
+    .split(',')
+    .map(s => s.trim())
+    .filter(Boolean)
+    .map(PreviousEntry.fromString);
 
-  const previousPagesArray = previousPages.split(',').map(PreviousEntry.fromString);
-
-  let previousAdded = false;
-  for (let i = 0; i < previousPagesArray.length; i++) {
-    if (previousPagesArray[i].to.url.pathname === location.pathname) {
-      // Found the first entry of a navigation to the current page.
-      if (submittedFromUrl.url.pathname !== location.pathname) {
-        // Update the "from" of that entry to be the latest submittedFrom
-        previousPagesArray[i] = new PreviousEntry(location.href, submittedFromUrl);
-        previousAdded = true;
-      }
-      break;
-    }
-  }
-
-  if (!previousAdded && location.pathname !== submittedFromUrl.url.pathname) {
-    // Didn't find an entry of a navigation to the current page, so add one
+  if (location.pathname !== submittedFromUrl.url.pathname) {
     previousPagesArray.push(new PreviousEntry(location.href, submittedFromUrl));
   }
 
-  sessionStorage.setItem(PREVIOUS_KEY, previousPagesArray.map(p => p.toString()).join());
+  sessionStorage.setItem(PREVIOUS_KEY, previousPagesArray.map(p => p.toString()).join(','));
   sessionStorage.setItem(SUBMITTED_KEY, '');
 }
 
@@ -156,8 +136,8 @@ class PreviousEntry {
   }
 
   toString(): string {
-    const sanitizedTo = sanitizeUrl(this.to);
-    const sanitizedFrom = sanitizeUrl(this.from);
+    const sanitizedTo = sanitizeUrl(this.to, WHITELISTED_QUERY_PARAMS);
+    const sanitizedFrom = sanitizeUrl(this.from, WHITELISTED_QUERY_PARAMS);
     return (
       `${sanitizedTo.url.pathname}${sanitizedTo.url.search.replace(/=$/, '')}:` +
       `${sanitizedFrom.url.pathname}${sanitizedFrom.url.search.replace(/=$/, '')}`
@@ -179,23 +159,7 @@ class SubmittedFromEntry {
   }
 
   toString(): string {
-    const sanitizedUrl = sanitizeUrl(this.url);
+    const sanitizedUrl = sanitizeUrl(this.url, WHITELISTED_QUERY_PARAMS);
     return `${sanitizedUrl.url.pathname}${sanitizedUrl.url.search.replace(/=$/, '')}`;
-  }
-}
-
-/** Remove any non-whitelisted query parameters (?), and any fragments (#). */
-function sanitizeUrl<T extends FlexibleURL | URL>(url: T): T {
-  if (url instanceof FlexibleURL) {
-    return new FlexibleURL(sanitizeUrl(url.url)) as T;
-  } else {
-    const sanitizedUrl = new URL(url);
-    sanitizedUrl.searchParams.forEach((value, key, params) => {
-      if (!WHITELISTED_QUERY_PARAMS.includes(key)) {
-        params.delete(key);
-      }
-    });
-    sanitizedUrl.hash = '';
-    return sanitizedUrl as T;
   }
 }
