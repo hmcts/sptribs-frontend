@@ -151,16 +151,16 @@ export class PostController<T extends AnyObject> {
 
   public getEventName(req: AppRequest): string {
     let eventName;
-    if (req.originalUrl.startsWith(SUBJECT_CONTACT_DETAILS) && this.isBlank(req)) {
+    if (req.path.startsWith(SUBJECT_CONTACT_DETAILS) && this.isBlank(req)) {
       eventName = CITIZEN_CIC_CREATE_CASE;
     } else if (
-      req.originalUrl === CONTACT_DETAILS ||
-      req.originalUrl === CICA_REFERENCE_NUMBER ||
-      req.originalUrl === CICA_DECISION_DATE ||
-      req.originalUrl.startsWith('/represent')
+      req.path === CONTACT_DETAILS ||
+      req.path === CICA_REFERENCE_NUMBER ||
+      req.path === CICA_DECISION_DATE ||
+      req.path.startsWith('/represent')
     ) {
       eventName = CITIZEN_CIC_UPDATE_CASE;
-    } else if (req.originalUrl === CHECK_YOUR_ANSWERS) {
+    } else if (req.path === CHECK_YOUR_ANSWERS) {
       eventName = CITIZEN_CIC_SUBMIT_CASE;
     }
     return eventName;

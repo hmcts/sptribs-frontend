@@ -1,7 +1,7 @@
 import autobind from 'autobind-decorator';
 import { Response } from 'express';
 
-import { YesOrNo } from '../../../app/case/definition';
+import { CITIZEN_CIC_UPDATE_CASE, YesOrNo } from '../../../app/case/definition';
 import { AppRequest } from '../../../app/controller/AppRequest';
 import { AnyObject, PostController } from '../../../app/controller/PostController';
 import { Form, FormFields, FormFieldsFn } from '../../../app/form/Form';
@@ -28,6 +28,8 @@ export default class RepresentationPostController extends PostController<AnyObje
       this.redirect(req, res);
       return;
     }
+
+    req.session.userCase = await this.save(req, formData, CITIZEN_CIC_UPDATE_CASE);
 
     if ('check-answers' in req.query) {
       // In CYA flow, we either go to the next page or the CYA page
