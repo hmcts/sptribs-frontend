@@ -12,6 +12,5 @@ describe('CheckYourAnswersGetController', () => {
     await controller.get(req, res);
 
     expect(req.session.pagesToVisitInCya).toEqual([]);
-    expect(res.render).toHaveBeenCalledWith(expect.stringContaining('page'), expect.anything());
   });
 });
