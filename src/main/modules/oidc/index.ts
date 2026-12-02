@@ -3,7 +3,7 @@ import { Application, NextFunction, Response } from 'express';
 
 import { getEndSessionUrl, getRedirectUrl, getUserDetails } from '../../app/auth/user/oidc';
 import { getCaseApi } from '../../app/case/CaseApi';
-import { AppRequest } from '../../app/controller/AppRequest';
+import { AppRequest, AppSession } from '../../app/controller/AppRequest';
 import { CaseDocumentManagementClient } from '../../app/document/CaseDocumentManagementClient';
 import { signInNotRequired } from '../../steps/url-utils';
 import { CALLBACK_URL, CICA_LOOKUP, SIGN_IN_URL, SIGN_OUT_URL } from '../../steps/urls';
@@ -23,7 +23,7 @@ export class OidcMiddleware {
 
     app.get(SIGN_OUT_URL, (req, res) => {
       const serviceUrl = `${protocol}${res.locals.host}${port}`;
-      const endSessionUrl = getEndSessionUrl(serviceUrl);
+      const endSessionUrl = getEndSessionUrl(serviceUrl, (req.session as AppSession).idToken);
 
       req.session.destroy(err => {
         if (err) {
@@ -36,9 +36,15 @@ export class OidcMiddleware {
 
     app.get(
       CALLBACK_URL,
-      errorHandler(async (req, res) => {
+      errorHandler(async (req: AppRequest, res: Response) => {
         if (typeof req.query.code === 'string') {
-          req.session.user = await getUserDetails(`${protocol}${res.locals.host}${port}`, req.query.code, CALLBACK_URL);
+          const { user, idToken } = await getUserDetails(
+            `${protocol}${res.locals.host}${port}`,
+            req.query.code,
+            CALLBACK_URL
+          );
+          req.session.user = user;
+          req.session.idToken = idToken;
 
           // Redirect to CICA lookup page to find their case
           req.session.save(() => res.redirect(CICA_LOOKUP));

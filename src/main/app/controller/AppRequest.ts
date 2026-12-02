@@ -27,6 +27,7 @@ export interface AppSession extends Session {
   otherCaseInformation: DocumentManagementFile[];
   cookieMessage: boolean;
   user: UserDetails;
+  idToken?: string;
   userCase: CaseWithId;
   ccdReferenceForRetry?: string;
   validatedPostcode?: string;
