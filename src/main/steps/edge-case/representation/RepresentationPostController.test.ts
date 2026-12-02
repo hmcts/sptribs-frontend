@@ -7,6 +7,7 @@ import * as steps from '../../../steps';
 import {
   CHECK_YOUR_ANSWERS,
   CICA_REFERENCE_NUMBER,
+  REPRESENTATION,
   REPRESENTATION_QUALIFIED,
   REPRESENTATIVES_DETAILS,
 } from '../../urls';
@@ -133,7 +134,7 @@ describe('RepresentationPostController', () => {
 
     const body = { representation: 'No' };
 
-    const req = mockRequest({ body });
+    const req = mockRequest({ body, path: REPRESENTATION });
     const res = mockResponse();
     await controller.post(req, res);
 
@@ -156,13 +157,15 @@ describe('RepresentationPostController', () => {
 
     const body = { representation: 'No' };
 
-    const req = mockRequest({ body });
+    const req = mockRequest({ body, path: REPRESENTATION });
+    const savedCase = { id: '1234', ...body };
+    (req.locals.api.triggerEvent as jest.Mock).mockResolvedValue(savedCase);
     const res = mockResponse();
     await controller.post(req, res);
 
     expect(getNextStepUrlMock).not.toHaveBeenCalled();
     expect(res.redirect).toHaveBeenCalledWith(CICA_REFERENCE_NUMBER + '#');
-    expect(fieldsFn).toHaveBeenCalledWith(req.session.userCase);
+    expect(fieldsFn).toHaveBeenCalledWith(savedCase);
   });
 
   test('In CYA flow, No -> Yes queues representation follow-up pages and redirects to representation-qualified', async () => {

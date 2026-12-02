@@ -52,8 +52,7 @@ describe('PostController', () => {
       MOCK_KEY: 'MOCK_VALUE',
     };
 
-    const req = mockRequest({ body });
-    req.originalUrl = CONTACT_DETAILS;
+    const req = mockRequest({ body, path: CONTACT_DETAILS });
     (req.locals.api.triggerEvent as jest.Mock).mockResolvedValueOnce(expectedUserCase);
     const res = mockResponse();
     await controller.post(req, res);
@@ -85,8 +84,7 @@ describe('PostController', () => {
       representation: 'Yes',
     };
 
-    const req = mockRequest({ body });
-    req.originalUrl = CONTACT_DETAILS;
+    const req = mockRequest({ body, path: CONTACT_DETAILS });
     (req.locals.api.triggerEvent as jest.Mock).mockResolvedValueOnce(expectedUserCase);
     const res = mockResponse();
     await controller.post(req, res);
@@ -360,17 +358,17 @@ describe('PostController', () => {
     const contactDetailsUrl = '/contact-details';
     const checkYourAnswersUrl = '/check-your-answers';
 
-    test('should return CITIZEN_CREATE when originalUrl starts with SUBJECT_CONTACT_DETAILS and isBlank returns true', () => {
+    test('should return CITIZEN_CREATE when path starts with SUBJECT_CONTACT_DETAILS and isBlank returns true', () => {
       const userCase = { id: '' };
-      const req = { originalUrl: subjectContactDetailsUrl, session: { userCase } } as AppRequest;
+      const req = { path: subjectContactDetailsUrl, session: { userCase } } as AppRequest;
       const controller = new PostController(mockFormContent.fields);
       const eventName = controller.getEventName(req);
 
       expect(eventName).toEqual(CITIZEN_CIC_CREATE_CASE);
     });
 
-    test('should return CITIZEN_UPDATE when originalUrl is CONTACT_DETAILS', () => {
-      const req = { originalUrl: contactDetailsUrl } as AppRequest;
+    test('should return CITIZEN_UPDATE when path is CONTACT_DETAILS', () => {
+      const req = { path: contactDetailsUrl } as AppRequest;
       const controller = new PostController(mockFormContent.fields);
 
       const eventName = controller.getEventName(req);
@@ -378,8 +376,8 @@ describe('PostController', () => {
       expect(eventName).toEqual(CITIZEN_CIC_UPDATE_CASE);
     });
 
-    test('should return CITIZEN_UPDATE when originalUrl is CICA_REFERENCE_NUMBER', () => {
-      const req = { originalUrl: CICA_REFERENCE_NUMBER } as AppRequest;
+    test('should return CITIZEN_UPDATE when path is CICA_REFERENCE_NUMBER', () => {
+      const req = { path: CICA_REFERENCE_NUMBER } as AppRequest;
       const controller = new PostController(mockFormContent.fields);
 
       const eventName = controller.getEventName(req);
@@ -387,8 +385,8 @@ describe('PostController', () => {
       expect(eventName).toEqual(CITIZEN_CIC_UPDATE_CASE);
     });
 
-    test('should return CITIZEN_SUBMIT when originalUrl is CHECK_YOUR_ANSWERS', () => {
-      const req = { originalUrl: checkYourAnswersUrl } as AppRequest;
+    test('should return CITIZEN_SUBMIT when path is CHECK_YOUR_ANSWERS', () => {
+      const req = { path: checkYourAnswersUrl } as AppRequest;
       const controller = new PostController(mockFormContent.fields);
 
       const eventName = controller.getEventName(req);
@@ -396,8 +394,8 @@ describe('PostController', () => {
       expect(eventName).toEqual(CITIZEN_CIC_SUBMIT_CASE);
     });
 
-    test('should return undefined when originalUrl does not match any known patterns', () => {
-      const req = { originalUrl: '/another-url' } as AppRequest;
+    test('should return undefined when path does not match any known patterns', () => {
+      const req = { path: '/another-url' } as AppRequest;
       const controller = new PostController(mockFormContent.fields);
 
       const eventName = controller.getEventName(req);

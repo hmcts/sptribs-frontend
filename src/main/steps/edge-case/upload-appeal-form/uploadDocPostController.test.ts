@@ -275,7 +275,7 @@ describe('checking for the redirect of post document upload', () => {
     },
   };
 
-  const req = mockRequest({});
+  const req = mockRequest({ path: UPLOAD_APPEAL_FORM });
   const res = mockResponse();
   const postingController = new UploadDocumentController(mockForm.fields);
   it('continue to next page after the documents has been proccessed', async () => {

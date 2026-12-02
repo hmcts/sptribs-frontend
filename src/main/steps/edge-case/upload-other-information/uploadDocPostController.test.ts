@@ -376,7 +376,7 @@ describe('checking for the redirect of post document upload', () => {
   let postingController;
 
   beforeEach(() => {
-    req = mockRequest({});
+    req = mockRequest({ path: UPLOAD_OTHER_INFORMATION });
     res = mockResponse();
     postingController = new UploadDocumentController(mockForm.fields);
   });
