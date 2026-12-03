@@ -13,18 +13,20 @@ export const getRedirectUrl = (serviceUrl: string, callbackUrlPageLink: PageLink
   return `${loginUrl}?client_id=${id}&response_type=code&redirect_uri=${callbackUrl}&scope=${encodeURIComponent('openid profile roles')}`;
 };
 
-export const getEndSessionUrl = (serviceUrl: string): string => {
-  const endSessionUrl: string = config.get('services.idam.endSessionURL');
-  const postLogoutRedirectUri = new URL(serviceUrl).origin;
-
-  return `${endSessionUrl}?post_logout_redirect_uri=${postLogoutRedirectUri}`;
+export const getEndSessionUrl = (serviceUrl: string, idToken?: string): string => {
+  const endSessionUrl = new URL(config.get<string>('services.idam.endSessionURL'));
+  if (idToken) {
+    endSessionUrl.searchParams.set('id_token_hint', idToken);
+    endSessionUrl.searchParams.set('post_logout_redirect_uri', new URL(serviceUrl).origin);
+  }
+  return endSessionUrl.toString();
 };
 
 export const getUserDetails = async (
   serviceUrl: string,
   rawCode: string,
   callbackUrlPageLink: PageLink
-): Promise<UserDetails> => {
+): Promise<{ user: UserDetails; idToken: string }> => {
   const id: string = config.get('services.idam.clientID');
   const secret: string = config.get('services.idam.clientSecret');
   const tokenUrl: string = config.get('services.idam.tokenURL');
@@ -36,12 +38,15 @@ export const getUserDetails = async (
   const jwt = jwt_decode(response.data.id_token) as IdTokenJwtPayload;
 
   return {
-    accessToken: response.data.access_token,
-    id: jwt.uid,
-    email: jwt.sub,
-    givenName: jwt.given_name,
-    familyName: jwt.family_name,
-    roles: jwt.roles,
+    idToken: response.data.id_token,
+    user: {
+      accessToken: response.data.access_token,
+      id: jwt.uid,
+      email: jwt.sub,
+      givenName: jwt.given_name,
+      familyName: jwt.family_name,
+      roles: jwt.roles,
+    },
   };
 };
 
