@@ -49,7 +49,7 @@
         "invalid": "Rhaid i’ch dyddiad geni fod yn ddyddiad go iawn",
         "invalidDay": "Rhaid i’ch dyddiad geni gynnwys diwrnod dilys",
         "invalidMonth": "Rhaid i’ch dyddiad geni gynnwys mis dilys",
-        "invalidYear": "Rhaid i’ch dyddiad geni gynnwys blwyddyn dilys",
+        "invalidYear": "Rhaid i’ch dyddiad geni gynnwys blwyddyn ddilys",
         "invalidDateInFuture": "Rhaid i’ch dyddiad geni fod yn y gorffennol",
         "invalidDateObsolete": "Rhaid i’ch dyddiad geni fod ar ôl 31/12/1899"
       }
