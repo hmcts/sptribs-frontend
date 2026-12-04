@@ -192,7 +192,7 @@
     "socks": "^2.8.10",
     "source-map-js": "^1.2.2",
     "superagent": "^10.2.2",
-    "tar": "^7.5.20",
+    "tar": "^8.0.0",
     "tar-fs": "^3.0.9",
     "terser": "^5.51.3",
     "test-exclude": "^7.0.1",

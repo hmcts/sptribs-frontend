@@ -101,16 +101,17 @@ describe('OidcMiddleware', () => {
   });
 
   describe('sign out route', () => {
-    it('destroys the session and redirects to the end session URL', () => {
+    it.each(['mock-id-token', undefined])('destroys the session and redirects to IDAM (hint: %s)', idToken => {
       mockGetEndSessionUrl.mockReturnValue('https://idam/logout');
       const { routes } = setUp();
       const req = mockRequest();
+      Object.assign(req.session, { user, idToken });
       const res = mockResponse();
       res.locals.host = 'frontend.example.com';
 
       routes[SIGN_OUT_URL](req, res);
 
-      expect(mockGetEndSessionUrl).toHaveBeenCalledWith('https://frontend.example.com');
+      expect(mockGetEndSessionUrl).toHaveBeenCalledWith('https://frontend.example.com', idToken);
       expect(req.session.destroy).toHaveBeenCalled();
       expect(res.redirect).toHaveBeenCalledWith('https://idam/logout');
     });
@@ -128,7 +129,7 @@ describe('OidcMiddleware', () => {
 
   describe('callback route', () => {
     it('stores the user in the session and redirects to the CICA lookup page', async () => {
-      mockGetUserDetails.mockResolvedValue(user as never);
+      mockGetUserDetails.mockResolvedValue({ user: user as never, idToken: 'mock-id-token' });
       const { routes } = setUp();
       const req = mockRequest({ query: { code: 'auth-code' } });
       const res = mockResponse();
@@ -138,6 +139,7 @@ describe('OidcMiddleware', () => {
 
       expect(mockGetUserDetails).toHaveBeenCalledWith('https://frontend.example.com', 'auth-code', CALLBACK_URL);
       expect(req.session).toHaveProperty('user', user);
+      expect(req.session).toHaveProperty('idToken', 'mock-id-token');
       expect(req.session.save).toHaveBeenCalled();
       expect(res.redirect).toHaveBeenCalledWith(CICA_LOOKUP);
     });
