@@ -1,5 +1,5 @@
 import { Case, CaseDate, formFieldsToCaseMapping, formatCase } from './case';
-import { CaseData } from './definition';
+import { CaseData, YesOrNo } from './definition';
 
 export type OrNull<T> = { [K in keyof T]: T[K] | null };
 
@@ -20,7 +20,20 @@ export const fields: ToApiConverters = {
   }),
 };
 
-export const toApiFormat = (data: Partial<Case>): CaseData => formatCase(fields, data);
+export const toApiFormat = (data: Partial<Case>): OrNull<Partial<CaseData>> => {
+  const caseData: OrNull<Partial<CaseData>> = formatCase(fields, data);
+
+  if (data.representation === YesOrNo.NO) {
+    // Clear out other representation fields if the user has selected "No" for representation
+    caseData.dssCaseDataRepresentationQualified = null;
+    caseData.dssCaseDataRepresentativeFullName = null;
+    caseData.dssCaseDataRepresentativeOrganisationName = null;
+    caseData.dssCaseDataRepresentativeContactNumber = null;
+    caseData.dssCaseDataRepresentativeEmailAddress = null;
+  }
+
+  return caseData;
+};
 
 const toApiCicaReferenceNumber = (cicaReferenceNumber: string): string => {
   // Convert the first character to uppercase, since we accepted lowercase characters as user input

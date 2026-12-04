@@ -29,11 +29,15 @@
 {% block govukServiceNavigation %}{% endblock %}
 
 {% block headerEnd %}
+  {% set languageToggleHtml %}
+    <a href="?lng={{ languageToggleLng }}{% if checkAnswers %}&check-answers{% endif %}" class="govuk-link language">{{ languageToggleText }}</a>
+  {% endset %}
+
   {{ govukPhaseBanner({
     tag: {
       text: phase
     },
-    html: feedback |replace("currentUrl",currentUrl) + languageToggle
+    html: feedback | replace("currentUrl", currentUrl) ~ languageToggleHtml
   }) }}
 {% endblock %}
 

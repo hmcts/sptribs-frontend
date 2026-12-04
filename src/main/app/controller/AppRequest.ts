@@ -38,6 +38,11 @@ export interface AppSession extends Session {
   addresses: [];
   returnUrl?: string;
   cookieStorageMessage?: boolean;
+  /**
+   * Unordered list of pages that the user should visit before returning to check-your-answers page,
+   * when in a ?check-answers flow.
+   */
+  pagesToVisitInCya?: string[];
 }
 
 export interface UserDetails {
