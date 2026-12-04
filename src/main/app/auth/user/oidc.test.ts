@@ -20,10 +20,14 @@ describe('getRedirectUrl', () => {
 });
 
 describe('getEndSessionUrl', () => {
-  test('should create a valid URL to redirect to the IDAM endSession endpoint', () => {
-    expect(getEndSessionUrl('http://localhost')).toBe(
-      'https://idam-web-public.aat.platform.hmcts.net/o/endSession?post_logout_redirect_uri=http://localhost'
-    );
+  test('requests a redirect to the service origin with the original ID token as the hint', () => {
+    const url = new URL(getEndSessionUrl('http://localhost:3001/path', token));
+    expect(url.searchParams.get('id_token_hint')).toBe(token);
+    expect(url.searchParams.get('post_logout_redirect_uri')).toBe('http://localhost:3001');
+  });
+
+  test('ends a session without requesting a redirect when the ID token is unavailable', () => {
+    expect(getEndSessionUrl('http://localhost')).toBe('https://idam-web-public.aat.platform.hmcts.net/o/endSession');
   });
 });
 
@@ -31,19 +35,22 @@ describe('getUserDetails', () => {
   test('should exchange a code for a token and decode a JWT to get the user details', async () => {
     mockedAxios.post.mockResolvedValue({
       data: {
-        access_token: token,
+        access_token: 'mock-access-token',
         id_token: token,
       },
     });
 
     const result = await getUserDetails('http://localhost', '123', CALLBACK_URL);
     expect(result).toStrictEqual({
-      accessToken: token,
-      email: 'test@test.com',
-      givenName: 'John',
-      familyName: 'Dorian',
-      id: '123',
-      roles: ['citizen'],
+      idToken: token,
+      user: {
+        accessToken: 'mock-access-token',
+        email: 'test@test.com',
+        givenName: 'John',
+        familyName: 'Dorian',
+        id: '123',
+        roles: ['citizen'],
+      },
     });
   });
 });
