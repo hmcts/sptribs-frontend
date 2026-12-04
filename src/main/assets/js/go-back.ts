@@ -1,4 +1,5 @@
 import { FlexibleURL, sanitizeUrl } from '../../steps/url-utils';
+import { CHECK_YOUR_ANSWERS } from '../../steps/urls';
 
 const PREVIOUS_KEY = 'sptribs:dss:previousPages';
 const SUBMITTED_KEY = 'sptribs:dss:submittedFrom';
@@ -110,7 +111,14 @@ export function onLoad(sessionStorage: Storage, location: Location): void {
     .filter(Boolean)
     .map(PreviousEntry.fromString);
 
-  if (location.pathname !== submittedFromUrl.url.pathname) {
+  /**
+   * /foo?check-answers -> /check-your-answers should not make a back stack entry. This is to ensure that going back
+   * from /check-your-answers goes back into the normal flow, not the check-answers flow.
+   */
+  const isReturningToSummaryFromEdit =
+    location.pathname === CHECK_YOUR_ANSWERS && submittedFromUrl.url.searchParams.has('check-answers');
+
+  if (location.pathname !== submittedFromUrl.url.pathname && !isReturningToSummaryFromEdit) {
     previousPagesArray.push(new PreviousEntry(location.href, submittedFromUrl));
   }
 

@@ -233,4 +233,49 @@ describe('RepresentationPostController', () => {
     expect(getNextStepUrlMock).toHaveBeenCalled();
     expect(res.redirect).toHaveBeenCalledWith(testCase.expectedRedirect);
   });
+
+  test('Should restore previous representation state and stay on current page when save fails', async () => {
+    const mockForm = {
+      fields: {
+        representation: {
+          type: 'radios',
+          values: [
+            { label: l => l.no, value: YesOrNo.YES },
+            { label: l => l.yes, value: YesOrNo.NO },
+          ],
+          validator: isFieldFilledIn,
+        },
+      },
+      submit: {
+        text: l => l.continue,
+      },
+    };
+    const controller = new RepresentationPostController(mockForm.fields);
+
+    const req = mockRequest({
+      body: { representation: YesOrNo.NO },
+      path: REPRESENTATION,
+      userCase: {
+        representation: YesOrNo.YES,
+        representationQualified: YesOrNo.YES,
+        representativeFullName: 'Saved Rep',
+        representativeOrganisationName: 'Saved Org',
+        representativeContactNumber: '07123456789',
+        representativeEmailAddress: 'saved@example.com',
+      },
+    });
+    (req.locals.api.triggerEvent as jest.Mock).mockRejectedValue(new Error('save failed'));
+
+    const res = mockResponse();
+    await controller.post(req, res);
+
+    expect(res.redirect).toHaveBeenCalledWith(REPRESENTATION + '#');
+    expect(req.session.userCase.representation).toBe(YesOrNo.YES);
+    expect(req.session.userCase.representationQualified).toBe(YesOrNo.YES);
+    expect(req.session.userCase.representativeFullName).toBe('Saved Rep');
+    expect(req.session.userCase.representativeOrganisationName).toBe('Saved Org');
+    expect(req.session.userCase.representativeContactNumber).toBe('07123456789');
+    expect(req.session.userCase.representativeEmailAddress).toBe('saved@example.com');
+    expect(req.session.errors).toContainEqual({ errorType: 'errorSaving', propertyName: '*' });
+  });
 });

@@ -161,4 +161,28 @@ describe('integration: query and fragment handling', () => {
     onBackPressed(sessionStorage, location);
     expect(location.assign).toHaveBeenLastCalledWith('/a?check-answers');
   });
+
+  test('does not append summary predecessor when returning from change flow', () => {
+    const sessionStorage = mockStorage();
+
+    // Existing main-flow history into summary, plus opening a change page
+    sessionStorage.setItem(PREVIOUS_KEY, '/b:/a,/c:/b,/check-your-answers:/c,/b?check-answers:/check-your-answers');
+
+    // Simulate submitting edit form from /b?check-answers
+    sessionStorage.setItem(SUBMITTED_KEY, '/b?check-answers');
+
+    // Returned to summary page
+    const location = mockLocation('/check-your-answers');
+    onLoad(sessionStorage, location);
+
+    // Must NOT add /check-your-answers:/b?check-answers
+    expect(sessionStorage.getItem(PREVIOUS_KEY)).toBe(
+      '/b:/a,/c:/b,/check-your-answers:/c,/b?check-answers:/check-your-answers'
+    );
+    expect(sessionStorage.getItem(SUBMITTED_KEY)).toBe('');
+
+    // Going back from here gives us /c, not /b?check-answers
+    onBackPressed(sessionStorage, location);
+    expect(location.assign).toHaveBeenLastCalledWith('/c');
+  });
 });

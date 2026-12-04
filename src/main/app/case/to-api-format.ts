@@ -18,20 +18,22 @@ export const fields: ToApiConverters = {
   initialCicaDecisionDate: (data: Case) => ({
     cicCaseInitialCicaDecisionDate: toApiDate(data.initialCicaDecisionDate),
   }),
-  representation: (data: Case) => ({
-    dssCaseDataRepresentation: data.representation,
-    // Clear out other representation fields if the user has selected "No" for representation
-    ...(data.representation === YesOrNo.NO && {
-      dssCaseDataRepresentationQualified: null,
-      dssCaseDataRepresentativeFullName: null,
-      dssCaseDataRepresentativeOrganisationName: null,
-      dssCaseDataRepresentativeContactNumber: null,
-      dssCaseDataRepresentativeEmailAddress: null,
-    }),
-  }),
 };
 
-export const toApiFormat = (data: Partial<Case>): CaseData => formatCase(fields, data);
+export const toApiFormat = (data: Partial<Case>): OrNull<Partial<CaseData>> => {
+  const caseData: OrNull<Partial<CaseData>> = formatCase(fields, data);
+
+  if (data.representation === YesOrNo.NO) {
+    // Clear out other representation fields if the user has selected "No" for representation
+    caseData.dssCaseDataRepresentationQualified = null;
+    caseData.dssCaseDataRepresentativeFullName = null;
+    caseData.dssCaseDataRepresentativeOrganisationName = null;
+    caseData.dssCaseDataRepresentativeContactNumber = null;
+    caseData.dssCaseDataRepresentativeEmailAddress = null;
+  }
+
+  return caseData;
+};
 
 const toApiCicaReferenceNumber = (cicaReferenceNumber: string): string => {
   // Convert the first character to uppercase, since we accepted lowercase characters as user input
