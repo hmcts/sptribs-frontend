@@ -258,7 +258,7 @@ describe('Document upload controller', () => {
       await controller.post(req, res);
 
       expect(req.session.errors).toHaveLength(1);
-      expect(res.redirect).toHaveBeenCalledWith(UPLOAD_OTHER_INFORMATION);
+      expect(res.redirect).toHaveBeenCalledWith(UPLOAD_OTHER_INFORMATION + '#');
     });
 
     test('should throw an error when additionalInformation contains markdown link', async () => {
@@ -274,7 +274,7 @@ describe('Document upload controller', () => {
       await controller.post(req, res);
 
       expect(req.session.errors).toHaveLength(1);
-      expect(res.redirect).toHaveBeenCalledWith(UPLOAD_OTHER_INFORMATION);
+      expect(res.redirect).toHaveBeenCalledWith(UPLOAD_OTHER_INFORMATION + '#');
     });
 
     test('should throw an error if error encountered during session save', async () => {
@@ -315,7 +315,7 @@ describe('when data contains markdown link', () => {
     await controller.post(req, res);
 
     expect(req.session.errors).toHaveLength(1);
-    expect(res.redirect).toHaveBeenCalledWith(UPLOAD_OTHER_INFORMATION);
+    expect(res.redirect).toHaveBeenCalledWith(UPLOAD_OTHER_INFORMATION + '#');
   });
 
   test('should throw an error when additionalInformation contains HTML', async () => {
@@ -331,7 +331,7 @@ describe('when data contains markdown link', () => {
     await controller.post(req, res);
 
     expect(req.session.errors).toHaveLength(1);
-    expect(res.redirect).toHaveBeenCalledWith(UPLOAD_OTHER_INFORMATION);
+    expect(res.redirect).toHaveBeenCalledWith(UPLOAD_OTHER_INFORMATION + '#');
   });
 
   test('should throw an error if error encountered during session save', async () => {
@@ -376,7 +376,7 @@ describe('checking for the redirect of post document upload', () => {
   let postingController;
 
   beforeEach(() => {
-    req = mockRequest({});
+    req = mockRequest({ path: UPLOAD_OTHER_INFORMATION });
     res = mockResponse();
     postingController = new UploadDocumentController(mockForm.fields);
   });
@@ -408,7 +408,7 @@ describe('checking for the redirect of post document upload', () => {
     ];
 
     await postingController.postDocumentUploader(req, res);
-    expect(res.redirect).toHaveBeenCalledWith(EQUALITY);
+    expect(res.redirect).toHaveBeenCalledWith(EQUALITY + '#');
     expect(req.session.fileErrors).toHaveLength(0);
   });
 
@@ -425,7 +425,7 @@ describe('checking for the redirect of post document upload', () => {
     req.body['saveAndContinue'] = true;
 
     await postingController.post(req, res);
-    expect(res.redirect).toHaveBeenCalledWith(EQUALITY);
+    expect(res.redirect).toHaveBeenCalledWith(EQUALITY + '#');
     expect(req.session.fileErrors).toHaveLength(0);
   });
 

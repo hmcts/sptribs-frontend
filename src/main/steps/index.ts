@@ -7,7 +7,7 @@ import { Form, FormContent } from '../app/form/Form';
 
 import { Step } from './constants';
 import { edgecaseSequence } from './edge-case/edgecaseSequence';
-import { EDGE_CASE_URL, SUBJECT_DETAILS } from './urls';
+import { CHECK_YOUR_ANSWERS, EDGE_CASE_URL, SUBJECT_DETAILS } from './urls';
 
 const stepForms: Record<string, Form> = {};
 
@@ -16,10 +16,12 @@ const stepForms: Record<string, Form> = {};
   for (const step of sequence) {
     const stepContentFile = `${dir}${step.url}/content.ts`;
     if (fs.existsSync(stepContentFile)) {
-      const content = require(stepContentFile);
+      const content: { form: FormContent } = require(stepContentFile);
 
       if (content.form) {
-        stepForms[step.url] = new Form(content.form.fields);
+        // FIXME: this cast to `any` is clearly a bad idea, but this code is currently unused
+        // Either delete this code or handle the case where `fields` is a function.
+        stepForms[step.url] = new Form(content.form.fields as any);
       }
     }
   }
@@ -70,12 +72,22 @@ export const getNextStepUrl = (req: AppRequest, data: Partial<Case>): string => 
   if ((req.body as any).saveAsDraft) {
     return SUBJECT_DETAILS;
   }
-  const { path, queryString } = getPathAndQueryString(req);
-  const nextStep = [...edgecaseSequence].find(s => s.url === path);
+  const currentStepIndex = edgecaseSequence.findIndex(s => s.url === req.path);
+  if (currentStepIndex === -1) {
+    return SUBJECT_DETAILS;
+  }
 
-  const url = nextStep ? nextStep.getNextStep(data) : SUBJECT_DETAILS;
+  const currentStep = edgecaseSequence[currentStepIndex];
 
-  return `${url}${queryString}`;
+  if ('check-answers' in req.query) {
+    // In a CYA flow. Find the next step in the list of pages to visit.
+    const pagesToVisitInCya = [...(req.session.pagesToVisitInCya ?? []), CHECK_YOUR_ANSWERS];
+    const remainingSteps = edgecaseSequence.slice(currentStepIndex + 1);
+    const nextStep = remainingSteps.find(step => pagesToVisitInCya.includes(step.url));
+    return nextStep ? nextStep.url : CHECK_YOUR_ANSWERS;
+  }
+
+  return currentStep.getNextStep(data);
 };
 
 const getPathAndQueryString = (req: AppRequest): { path: string; queryString: string } => {

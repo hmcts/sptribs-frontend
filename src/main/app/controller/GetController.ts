@@ -7,6 +7,7 @@ import { DocumentManagementFile } from '../../app/document/CaseDocumentManagemen
 import { LanguageToggle } from '../../modules/i18n';
 import { CommonContent, Language, generatePageContent } from '../../steps/common/common.content';
 import { TOGGLE_SWITCH } from '../../steps/common/constants/commonConstants';
+import { updateQuery } from '../../steps/url-utils';
 import * as Urls from '../../steps/urls';
 import { COOKIES, UPLOAD_APPEAL_FORM } from '../../steps/urls';
 
@@ -117,6 +118,7 @@ export class GetController {
       FileErrors,
       htmlLang: language,
       isDraft: req.session?.userCase?.state ? req.session.userCase.state === '' : true,
+      checkAnswers: 'check-answers' in req.query,
     };
 
     /**
@@ -213,7 +215,7 @@ export class GetController {
         secure: true,
       });
       const RedirectURL = COOKIES + '?togglesaveCookie=true';
-      res.redirect(RedirectURL);
+      res.redirect(this.maybeAddCheckAnswersQueryParam(req, RedirectURL));
     }
   };
 
@@ -237,7 +239,7 @@ export class GetController {
           if (err) {
             throw err;
           }
-          res.redirect(redirectUrl);
+          res.redirect(this.maybeAddCheckAnswersQueryParam(req, redirectUrl));
         });
       } catch (error) {
         console.error(`Error deleting document with ID: ${docId} of type: ${documentType}`, error.message);
@@ -262,7 +264,7 @@ export class GetController {
       if (err) {
         throw err;
       }
-      res.redirect(url!);
+      res.redirect(this.maybeAddCheckAnswersQueryParam(req, url!));
     });
   }
 
@@ -277,6 +279,13 @@ export class GetController {
       default:
         return Urls.UPLOAD_APPEAL_FORM;
     }
+  }
+
+  protected maybeAddCheckAnswersQueryParam(req: AppRequest, url: string): string {
+    if ('check-answers' in req.query) {
+      return updateQuery(url, params => params.set('check-answers', ''));
+    }
+    return url;
   }
 }
 

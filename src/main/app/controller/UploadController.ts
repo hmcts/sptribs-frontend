@@ -8,7 +8,7 @@ import { AppRequest } from '../../app/controller/AppRequest';
 import { AnyObject, PostController } from '../../app/controller/PostController';
 import { Form, FormFields, FormFieldsFn } from '../../app/form/Form';
 import { ResourceReader } from '../../modules/resourcereader/ResourceReader';
-import { UPLOAD_APPEAL_FORM, UPLOAD_SUPPORTING_DOCUMENTS } from '../../steps/urls';
+import { UPLOAD_APPEAL_FORM } from '../../steps/urls';
 import { CaseDocument } from '../case/case';
 import { CITIZEN_CIC_UPDATE_CASE } from '../case/definition';
 import { fromApiFormat } from '../case/from-api-format';
@@ -137,12 +137,7 @@ export class UploadController extends PostController<AnyObject> {
           eventTrigger.token
         );
 
-        req.session.save(err => {
-          if (err) {
-            throw err;
-          }
-          res.redirect(this.getNextPageRedirectUrl());
-        });
+        this.redirect(req, res);
       } catch (error) {
         logger.error(error);
         this.createUploadedFileError(req, res, chooseFileLink, 'UPLOAD_DELETE_FAIL_ERROR');
@@ -234,12 +229,7 @@ export class UploadController extends PostController<AnyObject> {
     }
 
     if (req.session.errors?.length) {
-      req.session.save(err => {
-        if (err) {
-          throw err;
-        }
-        res.redirect(this.getCurrentPageRedirectUrl());
-      });
+      this.redirect(req, res, this.getCurrentPageRedirectUrl());
     } else if (saveAndContinue) {
       await this.postDocumentUploader(req, res);
     } else if (isNull(req.files)) {
@@ -280,10 +270,6 @@ export class UploadController extends PostController<AnyObject> {
   //methods overridden in subclasses
   protected getPropertyName(): string {
     return 'caseDocuments';
-  }
-
-  protected getNextPageRedirectUrl(): `/${string}` {
-    return UPLOAD_SUPPORTING_DOCUMENTS;
   }
 
   protected getCurrentPageRedirectUrl(): `/${string}` {

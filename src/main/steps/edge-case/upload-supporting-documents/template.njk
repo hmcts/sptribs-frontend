@@ -33,8 +33,13 @@
       <li class="uploadedFile govuk-!-padding-top-2 govuk-!-padding-bottom-3 govuk-section-break govuk-section-break--visible">
         {{ file.name }}
         {% set documentId = file.id %}
-        <a href="/upload-supporting-documents?query=delete&docId={{documentId}}&documentType={{file.documentType}}" class="govuk-link--no-visited-state float-right " 
-        aria-label= "Delete {{ file.name}}">{{ delete }}</a>
+        <a
+          href="/upload-supporting-documents?query=delete&docId={{documentId}}&documentType={{file.documentType}}{% if checkAnswers %}&check-answers{% endif %}"
+          class="govuk-link--no-visited-state float-right "
+          aria-label= "Delete {{ file.name}}"
+          >
+          {{ delete }}
+        </a>
       </li>
     {% endfor %}
     {% endif %}
@@ -46,7 +51,12 @@
   {{ fileSize }}
 </p>
 
-<form class="formRow" action="/upload-supporting-documents?_csrf={{ csrfToken }}" method="post" enctype="multipart/form-data">
+<form
+  class="formRow"
+  action="/upload-supporting-documents?_csrf={{ csrfToken }}{% if checkAnswers %}&check-answers{% endif %}"
+  method="post"
+  enctype="multipart/form-data"
+  >
   {% if FileErrors.length > 0 %}
     {{ govukFileUpload({
       id: "file-upload-1",
