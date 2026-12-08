@@ -11,10 +11,10 @@
     "cy": {
       "continue": "Parhau",
       "serviceName": "Apelio i’r Tribiwnlys Haen Gyntaf",
-      "title": "Nodwch eich Cyfeirnod Awdurdod Digolledu am Anafiadau Troseddol",
-      "line1": "Gallwch ddod o hyd i hwn ar unrhyw ohebiaeth rydych wedi'i derbyn gan ADAT",
-      "cicaReferenceNumberLabel": "Cyfeirnod ADAT",
-      "cicaReferenceNumberHint": "Mae cyfeirnodau ADAT yn dechrau gyda’r lythyren X neu G"
+      "title": "Rhowch eich cyfeirnod Awdurdod Digolledu am Anafiadau Troseddol (CICA)",
+      "line1": "Gallwch ddod o hyd i hwn ar unrhyw ohebiaeth rydych wedi'i derbyn gan CICA",
+      "cicaReferenceNumberLabel": "Cyfeirnod CICA",
+      "cicaReferenceNumberHint": "Mae cyfeirnodau CICA yn dechrau gyda’r lythyren X neu G"
     }
   },
   "errors": {
@@ -28,10 +28,10 @@
     },
     "cy": {
       "cicaReferenceNumber": {
-        "required": "Nodwch gyfeirnod ADAT",
-        "containsMarkdownLink": "Ni ddylai cyfeirnod ADAT gynnwys dolen",
-        "containsInvalidCharacters": "Ni ddylai cyfeirnod ADAT gynnwys HTML",
-        "invalid": "Rhaid i gyfeirnod ADAT ddechrau gyda llythyren X neu G"
+        "required": "Nodwch gyfeirnod CICA",
+        "containsMarkdownLink": "Ni ddylai cyfeirnod CICA gynnwys dolen",
+        "containsInvalidCharacters": "Ni ddylai cyfeirnod CICA gynnwys HTML",
+        "invalid": "Rhaid i gyfeirnod CICA ddechrau gyda llythyren X neu G"
       }
     }
   }

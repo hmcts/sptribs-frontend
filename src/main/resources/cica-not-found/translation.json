@@ -12,11 +12,11 @@
     "cy": {
       "continue": "Parhau",
       "serviceName": "Apelio i’r Tribiwnlys Haen Gyntaf",
-      "title": "Ni allwn ddod o hyd i apêl gyda'r cyfeirnod ADAT hwnnw",
-      "line1": "Nid yw'r cyfeirnod ADAT a nodwyd gennych yn cyfateb i unrhyw apêl yn ein cofnodion.",
+      "title": "Ni allwn ddod o hyd i apêl gyda'r cyfeirnod Awdurdod Digolledu am Anafiadau Troseddol (CICA) hwnnw",
+      "line1": "Nid yw'r cyfeirnod CICA a nodwyd gennych yn cyfateb i unrhyw apêl yn ein cofnodion.",
       "label": "A hoffech chi ddechrau apêl newydd?",
       "one": "Oes",
-      "two": "Na, gadewch i mi ail-nodi fy nghyfeirnod ADAT"
+      "two": "Na, gadewch i mi ail-nodi fy nghyfeirnod CICA"
     }
   },
   "errors": {
@@ -32,4 +32,3 @@
     }
   }
 }
-
