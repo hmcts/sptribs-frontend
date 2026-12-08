@@ -260,7 +260,7 @@ describe('checking for the redirect of post document upload', () => {
     },
   };
 
-  const req = mockRequest({});
+  const req = mockRequest({ path: UPLOAD_SUPPORTING_DOCUMENTS });
   const res = mockResponse();
   const postingController = new UploadDocumentController(mockForm.fields);
   it('continue to next page after the documents has been proccessed', async () => {
@@ -313,7 +313,7 @@ describe('checking for the redirect of post document upload', () => {
       },
     ] as DocumentManagementFile[];
     await postingController.postDocumentUploader(req, res);
-    expect(res.redirect).toHaveBeenCalledWith(UPLOAD_OTHER_INFORMATION);
+    expect(res.redirect).toHaveBeenCalledWith(UPLOAD_OTHER_INFORMATION + '#');
     expect(req.session.fileErrors).toHaveLength(0);
   });
 

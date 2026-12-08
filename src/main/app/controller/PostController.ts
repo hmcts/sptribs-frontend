@@ -3,6 +3,7 @@ import config from 'config';
 import { Response } from 'express';
 
 import { getNextStepUrl } from '../../steps';
+import { updateQuery } from '../../steps/url-utils';
 import {
   CHECK_YOUR_ANSWERS,
   CICA_DECISION_DATE,
@@ -83,6 +84,7 @@ export class PostController<T extends AnyObject> {
 
     this.redirect(req, res);
   }
+
   async createCase(req: AppRequest<T>): Promise<CaseWithId | PromiseLike<CaseWithId>> {
     try {
       req.session.userCase = await req.locals.api.createCase(req.session.userCase);
@@ -124,32 +126,41 @@ export class PostController<T extends AnyObject> {
   }
 
   public redirect(req: AppRequest<T>, res: Response, nextUrl?: string): void {
-    if (!nextUrl) {
-      nextUrl = req.session.errors?.length ? req.url : getNextStepUrl(req, req.session.userCase);
+    let url: string;
+    if (nextUrl) {
+      url = nextUrl;
+    } else if (req.session.errors?.length) {
+      // Discard all query params
+      url = req.path;
+    } else {
+      url = getNextStepUrl(req, req.session.userCase);
     }
+
+    // Add the check-answers query param if it was present in the request
+    url = this.maybeAddCheckAnswersQueryParam(req, url);
+    // When redirecting, don't keep fragment data of the page we're redirecting from.
+    url = withEmptyFragment(url);
 
     req.session.save(err => {
       if (err) {
         throw err;
       }
-
-      // When redirecting, don't keep fragment data of the page we're redirecting from.
-      res.redirect(withEmptyFragment(nextUrl!));
+      res.redirect(url);
     });
   }
 
   public getEventName(req: AppRequest): string {
     let eventName;
-    if (req.originalUrl.startsWith(SUBJECT_CONTACT_DETAILS) && this.isBlank(req)) {
+    if (req.path.startsWith(SUBJECT_CONTACT_DETAILS) && this.isBlank(req)) {
       eventName = CITIZEN_CIC_CREATE_CASE;
     } else if (
-      req.originalUrl === CONTACT_DETAILS ||
-      req.originalUrl === CICA_REFERENCE_NUMBER ||
-      req.originalUrl === CICA_DECISION_DATE ||
-      req.originalUrl.startsWith('/represent')
+      req.path === CONTACT_DETAILS ||
+      req.path === CICA_REFERENCE_NUMBER ||
+      req.path === CICA_DECISION_DATE ||
+      req.path.startsWith('/represent')
     ) {
       eventName = CITIZEN_CIC_UPDATE_CASE;
-    } else if (req.originalUrl === CHECK_YOUR_ANSWERS) {
+    } else if (req.path === CHECK_YOUR_ANSWERS) {
       eventName = CITIZEN_CIC_SUBMIT_CASE;
     }
     return eventName;
@@ -159,6 +170,13 @@ export class PostController<T extends AnyObject> {
     if (req.session.userCase.id === null || req.session.userCase.id === undefined || req.session.userCase.id === '') {
       return true;
     }
+  }
+
+  protected maybeAddCheckAnswersQueryParam(req: AppRequest, url: string): string {
+    if ('check-answers' in req.query && url !== CHECK_YOUR_ANSWERS) {
+      return updateQuery(url, params => params.set('check-answers', ''));
+    }
+    return url;
   }
 }
 
