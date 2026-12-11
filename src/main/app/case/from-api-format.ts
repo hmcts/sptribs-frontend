@@ -38,6 +38,8 @@ export const fromApiFormat = (data: CaseData): Case => formatCase(fields, data |
 const fromApiLanguagePreference = (
   languagePreference: CaseData['dssCaseDataLanguagePreference'] | undefined
 ): CorrespondenceLanguagePreference | undefined => {
+  // On Case API, we have an English/Welsh distinction. However, this actually means
+  // English-only vs English-and-Welsh.
   switch (languagePreference) {
     case LanguagePreference.ENGLISH:
       return CorrespondenceLanguagePreference.ENGLISH_ONLY;

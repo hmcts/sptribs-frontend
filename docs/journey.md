@@ -20,7 +20,7 @@ flowchart TD
     K --> L[/dashboard/document/download/]
     H --> J[/subject-details/]
     J --> M[/subject-contact-details/]
-    M -->|first save: citizen-cic-create-dss-application| N[Representation, CICA details, uploads, language preference, equality]
+    M -->|first save: citizen-cic-create-dss-application| N[Representation, CICA details, uploads, equality]
     N -->|citizen-cic-update-dss-application| N
     N --> O[/check-your-answers/]
     O -->|citizen-cic-submit-dss-application| P[/application-submitted/]

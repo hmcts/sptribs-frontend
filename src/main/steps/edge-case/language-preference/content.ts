@@ -15,12 +15,12 @@ export const form: FormContent = {
         labelSize: 'l',
         isPageHeading: true,
         label: l => l.label,
+        hint: l => l.hint,
         selected: false,
         values: [
           {
             label: l => l.englishOnly,
             value: CorrespondenceLanguagePreference.ENGLISH_ONLY,
-            conditionalText: l => `<div class="govuk-inset-text">${l.englishOnlyHint}</div>`,
           },
           {
             label: l => l.englishAndWelsh,

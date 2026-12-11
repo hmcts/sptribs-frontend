@@ -71,7 +71,6 @@ describe('language-preference', () => {
 
     expect((field.values[0].label as Function)(generatedContent)).toBe(en.englishOnly);
     expect(field.values[0].value).toBe(CorrespondenceLanguagePreference.ENGLISH_ONLY);
-    expect((field.values[0].conditionalText as Function)(generatedContent)).toContain(en.englishOnlyHint);
 
     expect((field.values[1].label as Function)(generatedContent)).toBe(en.englishAndWelsh);
     expect(field.values[1].value).toBe(CorrespondenceLanguagePreference.ENGLISH_AND_WELSH);
