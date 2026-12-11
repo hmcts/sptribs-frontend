@@ -1,5 +1,5 @@
-import { Case } from './case';
-import { YesOrNo } from './definition';
+import { Case, CorrespondenceLanguagePreference } from './case';
+import { LanguagePreference, YesOrNo } from './definition';
 import { toApiFormat } from './to-api-format';
 
 const v4Mock = jest.fn().mockReturnValue('MOCK_V4_UUID');
@@ -57,6 +57,22 @@ test('if reperesentation is No then representation fields should be cleared', as
   expect(representationFormat.dssCaseDataRepresentativeOrganisationName).toBeNull();
   expect(representationFormat.dssCaseDataRepresentativeContactNumber).toBeNull();
   expect(representationFormat.dssCaseDataRepresentativeEmailAddress).toBeNull();
+});
+
+test('maps english-only language preference to ENGLISH', async () => {
+  const languagePreferenceFormat = toApiFormat({
+    languagePreference: CorrespondenceLanguagePreference.ENGLISH_ONLY,
+  } as Partial<Case>);
+
+  expect(languagePreferenceFormat.dssCaseDataLanguagePreference).toBe(LanguagePreference.ENGLISH);
+});
+
+test('maps english-and-welsh language preference to WELSH', async () => {
+  const languagePreferenceFormat = toApiFormat({
+    languagePreference: CorrespondenceLanguagePreference.ENGLISH_AND_WELSH,
+  } as Partial<Case>);
+
+  expect(languagePreferenceFormat.dssCaseDataLanguagePreference).toBe(LanguagePreference.WELSH);
 });
 
 test('if nothing is passed to toApiFormat then empty object should be returned', async () => {

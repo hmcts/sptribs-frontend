@@ -20,7 +20,7 @@ flowchart TD
     K --> L[/dashboard/document/download/]
     H --> J[/subject-details/]
     J --> M[/subject-contact-details/]
-    M -->|first save: citizen-cic-create-dss-application| N[Representation, CICA details, uploads, equality]
+    M -->|first save: citizen-cic-create-dss-application| N[Representation, CICA details, uploads, language preference, equality]
     N -->|citizen-cic-update-dss-application| N
     N --> O[/check-your-answers/]
     O -->|citizen-cic-submit-dss-application| P[/application-submitted/]
@@ -30,11 +30,11 @@ flowchart TD
 
 The OIDC middleware (`src/main/modules/oidc/index.ts`) adds three routes:
 
-| Route | Behaviour |
-|---|---|
-| `GET /login` | Redirects to IDAM `authorize` with scopes `openid profile roles` and the callback `/receiver` |
+| Route           | Behaviour                                                                                                               |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `GET /login`    | Redirects to IDAM `authorize` with scopes `openid profile roles` and the callback `/receiver`                           |
 | `GET /receiver` | Exchanges the authorisation code for tokens, decodes the ID token into `session.user`, then redirects to `/cica-lookup` |
-| `GET /logout` | Destroys the session and redirects to the IDAM end-session URL |
+| `GET /logout`   | Destroys the session and redirects to the IDAM end-session URL                                                          |
 
 Every other route needs `session.user`, apart from the pages listed in `signInNotRequired()` (`src/main/steps/url-utils.ts`) and the public routes in `src/main/routes/authless/`. A signed-in request gets a `CaseApi` (`req.locals.api`) and a `CaseDocumentManagementClient` (`req.locals.documentApi`) built from the user's token.
 
@@ -51,13 +51,13 @@ Calls to CCD, `sptribs-case-api` and CDAM carry two tokens: the user's IDAM acce
 
 ## Finding an existing case
 
-| Step | Controller | Behaviour |
-|---|---|---|
-| `/cica-lookup` | `src/main/steps/cica-lookup/post.ts` | Calls `GET /cases/cica/{ccdReference}/access` on `sptribs-case-api`. 200 sets `session.userCase.id` and goes to postcode verification. 404 goes to `/cica-confirm-new`. 403 goes to `/not-authorised`. 400 returns to the lookup with an error; any other failure goes to `/cica-confirm-new`. Cancel goes to `/subject-details` |
-| `/cica-confirm-new` | `src/main/steps/cica-confirm-new/post.ts` | Confirms the citizen wants a new application, then goes to `/subject-details` |
-| `/cica-postcode-verification` | `src/main/steps/cica-postcode-verification/post.ts` | Stores the postcode in `session.validatedPostcode` and redirects to `/dashboard`. The postcode is checked by the back end, not here |
-| `/dashboard` | `src/main/steps/dashboard/get.ts` | Needs both the case ID and the postcode in the session, and otherwise redirects to the page that collects the missing one. Calls `GET /cases/CIC/{ccdReference}/documents` with the postcode in an `X-Postcode` header. A 401 goes to `/postcode-error`, a 403 to `/not-authorised`, and any other failure back to `/cica-lookup` |
-| `/dashboard/document/download?documentId=…` | `src/main/steps/dashboard/download.ts` | Calls `GET /cases/CIC/{ccdReference}/documents/{documentId}/download` with the same header and streams the file to the browser |
+| Step                                        | Controller                                          | Behaviour                                                                                                                                                                                                                                                                                                                         |
+| ------------------------------------------- | --------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/cica-lookup`                              | `src/main/steps/cica-lookup/post.ts`                | Calls `GET /cases/cica/{ccdReference}/access` on `sptribs-case-api`. 200 sets `session.userCase.id` and goes to postcode verification. 404 goes to `/cica-confirm-new`. 403 goes to `/not-authorised`. 400 returns to the lookup with an error; any other failure goes to `/cica-confirm-new`. Cancel goes to `/subject-details`  |
+| `/cica-confirm-new`                         | `src/main/steps/cica-confirm-new/post.ts`           | Confirms the citizen wants a new application, then goes to `/subject-details`                                                                                                                                                                                                                                                     |
+| `/cica-postcode-verification`               | `src/main/steps/cica-postcode-verification/post.ts` | Stores the postcode in `session.validatedPostcode` and redirects to `/dashboard`. The postcode is checked by the back end, not here                                                                                                                                                                                               |
+| `/dashboard`                                | `src/main/steps/dashboard/get.ts`                   | Needs both the case ID and the postcode in the session, and otherwise redirects to the page that collects the missing one. Calls `GET /cases/CIC/{ccdReference}/documents` with the postcode in an `X-Postcode` header. A 401 goes to `/postcode-error`, a 403 to `/not-authorised`, and any other failure back to `/cica-lookup` |
+| `/dashboard/document/download?documentId=…` | `src/main/steps/dashboard/download.ts`              | Calls `GET /cases/CIC/{ccdReference}/documents/{documentId}/download` with the same header and streams the file to the browser                                                                                                                                                                                                    |
 
 `sptribs-case-api` groups the dashboard documents. The page shows three groups: `latestCaseBundleDocuments`, `contactPartiesDocuments` and `orderAndDecisionDocuments`.
 
@@ -79,9 +79,10 @@ The application pages are defined in `edgecaseSequence` (`src/main/steps/edge-ca
 8. `/upload-appeal-form`
 9. `/upload-supporting-documents`
 10. `/upload-other-information`
-11. `/equality`
-12. `/check-your-answers`
-13. `/application-submitted`
+11. `/language-preference`
+12. `/equality`
+13. `/check-your-answers`
+14. `/application-submitted`
 
 Each step is a directory under `src/main/steps/edge-case/` holding `content.ts`, `template.njk` and, where the default behaviour is not enough, its own GET or POST controller. `src/main/routes.ts` registers a GET route for every step and a POST route for every step with a form. It uses the step's own controller if the directory has one, and the generic `GetController` or `PostController` otherwise.
 
@@ -93,11 +94,11 @@ The equality step (`/equality`) hands the citizen to the Protected Characteristi
 
 `PostController.getEventName()` picks the CCD event from the page being posted:
 
-| Page | Event | Call |
-|---|---|---|
-| `/subject-contact-details`, when `session.userCase.id` is empty | `citizen-cic-create-dss-application` | `CaseApi.createCase()`: `GET /case-types/CriminalInjuriesCompensation/event-triggers/{event}` for a token, then `POST /case-types/CriminalInjuriesCompensation/cases` |
-| `/contact-details`, `/cica-reference-number`, `/cica-decision-date` and the `/represent…` pages | `citizen-cic-update-dss-application` | `getEventTrigger()` then `triggerEvent()`: `POST /cases/{caseId}/events` |
-| `/check-your-answers` | `citizen-cic-submit-dss-application` | Same, from `checkYourAnswerPostController.ts`, then redirect to `/application-submitted` |
+| Page                                                                                            | Event                                | Call                                                                                                                                                                  |
+| ----------------------------------------------------------------------------------------------- | ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/subject-contact-details`, when `session.userCase.id` is empty                                 | `citizen-cic-create-dss-application` | `CaseApi.createCase()`: `GET /case-types/CriminalInjuriesCompensation/event-triggers/{event}` for a token, then `POST /case-types/CriminalInjuriesCompensation/cases` |
+| `/contact-details`, `/cica-reference-number`, `/cica-decision-date` and the `/represent…` pages | `citizen-cic-update-dss-application` | `getEventTrigger()` then `triggerEvent()`: `POST /cases/{caseId}/events`                                                                                              |
+| `/check-your-answers`                                                                           | `citizen-cic-submit-dss-application` | Same, from `checkYourAnswerPostController.ts`, then redirect to `/application-submitted`                                                                              |
 
 These calls go to CCD data store (`services.ccd.url`) with an `experimental: true` header. Points to keep in mind when changing them:
 
@@ -117,11 +118,11 @@ The address pages (`/address/lookup`, `/address/select`, `/address/manual`) call
 
 Each upload page has its own `UploadController` subclass (`src/main/app/controller/UploadController.ts`), which maps the page to a case field and a document limit:
 
-| Page | Case field | Limit key |
-|---|---|---|
-| `/upload-appeal-form` | `caseDocuments` | `documentUpload.validation.totaldocuments` (5) |
+| Page                           | Case field                | Limit key                                                |
+| ------------------------------ | ------------------------- | -------------------------------------------------------- |
+| `/upload-appeal-form`          | `caseDocuments`           | `documentUpload.validation.totaldocuments` (5)           |
 | `/upload-supporting-documents` | `supportingCaseDocuments` | `documentUpload.validation.totalSupportingDocuments` (5) |
-| `/upload-other-information` | `otherCaseInformation` | `documentUpload.validation.totalOtherInformation` (20) |
+| `/upload-other-information`    | `otherCaseInformation`    | `documentUpload.validation.totalOtherInformation` (20)   |
 
 `documentUpload.validation.sizeInBytes` (104857600, 100 MB) is the per-file size limit. Accepted types are PDF, Word (`.doc`, `.docx`), Excel, RTF, plain text, PNG and JPEG.
 
@@ -137,12 +138,12 @@ Removing a document calls `DELETE /cases/documents/{id}` on CDAM.
 
 Sessions use `express-session` (`src/main/modules/session/index.ts`):
 
-| Setting | Value |
-|---|---|
-| Cookie name | `sptribs-frontend-session` |
-| Lifetime | 21 minutes, rolling (renewed on every request) |
-| Flags | `httpOnly`; `secure` outside development mode |
-| Store | Redis (`connect-redis`, TLS, 15-second connect timeout) when `session.redis.host` is set; otherwise a file store in `/tmp` |
+| Setting     | Value                                                                                                                      |
+| ----------- | -------------------------------------------------------------------------------------------------------------------------- |
+| Cookie name | `sptribs-frontend-session`                                                                                                 |
+| Lifetime    | 21 minutes, rolling (renewed on every request)                                                                             |
+| Flags       | `httpOnly`; `secure` outside development mode                                                                              |
+| Store       | Redis (`connect-redis`, TLS, 15-second connect timeout) when `session.redis.host` is set; otherwise a file store in `/tmp` |
 
 The session holds the signed-in user, the case being worked on (`session.userCase`), uploaded document references, the validated postcode, the language choice and the telemetry journey ID. When the session expires the citizen is signed out and unsaved form entries are lost. `/keep-alive` lets the page extend the session, and `/timed-out` is shown after expiry.
 

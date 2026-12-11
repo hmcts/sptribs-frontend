@@ -1,0 +1,36 @@
+{
+  "translations": {
+    "en": {
+      "continue": "Continue",
+      "serviceName": "Language preference",
+      "title": "What language do you want us to use when we contact you?",
+      "label": "What language do you want us to use when we contact you?",
+      "line2": "We’ll send you emails and documents as we progress your appeal. Choose which language you’d like these in.",
+      "englishOnly": "English only",
+      "englishAndWelsh": "English and Welsh",
+      "englishOnlyHint": "All documents will be in English."
+    },
+    "cy": {
+      "continue": "Parhau",
+      "serviceName": "Dewis iaith",
+      "title": "Pa iaith yr hoffech inni ei defnyddio wrth gysylltu efo chi?",
+      "label": "Pa iaith yr hoffech inni ei defnyddio wrth gysylltu efo chi?",
+      "line2": "Byddwn yn anfon ebyst a dogfennau atoch wrth i ni ddelio gyda’ch apêl. Dewisiwch pa iaith yr hoffech eu cael.",
+      "englishOnly": "Saesneg yn unig",
+      "englishAndWelsh": "Cymraeg a Saesneg",
+      "englishOnlyHint": "Bydd yr holl ddogfennau yn Saesneg."
+    }
+  },
+  "errors": {
+    "en": {
+      "languagePreference": {
+        "required": "Select which language you want us to use when we contact you"
+      }
+    },
+    "cy": {
+      "languagePreference": {
+        "required": "Dewiswch pa iaith yr hoffech i ni ei defnyddio pan fyddwn yn cysylltu â chi"
+      }
+    }
+  }
+}

@@ -1,12 +1,15 @@
 import { invert } from 'lodash';
 
-import { Case, CaseDate, formFieldsToCaseMapping, formatCase } from './case';
-import { CaseData } from './definition';
+import { Case, CaseDate, CorrespondenceLanguagePreference, formFieldsToCaseMapping, formatCase } from './case';
+import { CaseData, LanguagePreference } from './definition';
 
 type FromApiConverters = Partial<Record<keyof CaseData, string | ((data: Partial<CaseData>) => Partial<Case>)>>;
 
 const fields: FromApiConverters = {
   ...invert(formFieldsToCaseMapping),
+  dssCaseDataLanguagePreference: (data: Partial<CaseData>) => ({
+    languagePreference: fromApiLanguagePreference(data.dssCaseDataLanguagePreference),
+  }),
   dssCaseDataSubjectDateOfBirth: (data: Partial<CaseData>) => ({
     subjectDateOfBirth: fromApiDate(data.dssCaseDataSubjectDateOfBirth),
   }),
@@ -31,6 +34,19 @@ const fields: FromApiConverters = {
 };
 
 export const fromApiFormat = (data: CaseData): Case => formatCase(fields, data || {});
+
+const fromApiLanguagePreference = (
+  languagePreference: CaseData['dssCaseDataLanguagePreference'] | undefined
+): CorrespondenceLanguagePreference | undefined => {
+  switch (languagePreference) {
+    case LanguagePreference.ENGLISH:
+      return CorrespondenceLanguagePreference.ENGLISH_ONLY;
+    case LanguagePreference.WELSH:
+      return CorrespondenceLanguagePreference.ENGLISH_AND_WELSH;
+    default:
+      return undefined;
+  }
+};
 
 const fromApiDate = (date: string | undefined): CaseDate | undefined => {
   if (!date) {
