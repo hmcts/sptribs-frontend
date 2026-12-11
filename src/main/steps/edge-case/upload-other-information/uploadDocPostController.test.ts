@@ -4,7 +4,7 @@ import { YesOrNo } from '../../../app/case/definition';
 import { FileValidations } from '../../../app/controller/UploadController';
 import { isFieldFilledIn } from '../../../app/form/validation';
 import * as steps from '../../../steps';
-import { EQUALITY, UPLOAD_OTHER_INFORMATION } from '../../urls';
+import { LANGUAGE_PREFERENCE, UPLOAD_OTHER_INFORMATION } from '../../urls';
 
 import UploadDocumentController from './uploadDocPostController';
 
@@ -408,7 +408,7 @@ describe('checking for the redirect of post document upload', () => {
     ];
 
     await postingController.postDocumentUploader(req, res);
-    expect(res.redirect).toHaveBeenCalledWith(EQUALITY + '#');
+    expect(res.redirect).toHaveBeenCalledWith(LANGUAGE_PREFERENCE + '#');
     expect(req.session.fileErrors).toHaveLength(0);
   });
 
@@ -425,7 +425,7 @@ describe('checking for the redirect of post document upload', () => {
     req.body['saveAndContinue'] = true;
 
     await postingController.post(req, res);
-    expect(res.redirect).toHaveBeenCalledWith(EQUALITY + '#');
+    expect(res.redirect).toHaveBeenCalledWith(LANGUAGE_PREFERENCE + '#');
     expect(req.session.fileErrors).toHaveLength(0);
   });
 

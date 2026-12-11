@@ -8,6 +8,7 @@ import {
   DATE_OF_BIRTH,
   EQUALITY,
   FIND_ADDRESS,
+  LANGUAGE_PREFERENCE,
   MANUAL_ADDRESS,
   REPRESENTATION,
   REPRESENTATION_QUALIFIED,
@@ -25,7 +26,7 @@ import { edgecaseSequence } from './edgecaseSequence';
 
 describe('Sequence must match respective path', () => {
   test('must match the path', () => {
-    expect(edgecaseSequence).toHaveLength(21);
+    expect(edgecaseSequence).toHaveLength(22);
 
     expect(edgecaseSequence[0].url).toBe(SUBJECT_DETAILS);
     expect(edgecaseSequence[0].getNextStep({})).toBe(SUBJECT_CONTACT_DETAILS);
@@ -55,39 +56,42 @@ describe('Sequence must match respective path', () => {
     expect(edgecaseSequence[8].getNextStep({})).toBe(UPLOAD_OTHER_INFORMATION);
 
     expect(edgecaseSequence[9].url).toBe(UPLOAD_OTHER_INFORMATION);
-    expect(edgecaseSequence[9].getNextStep({})).toBe(EQUALITY);
+    expect(edgecaseSequence[9].getNextStep({})).toBe(LANGUAGE_PREFERENCE);
 
-    expect(edgecaseSequence[10].url).toBe(EQUALITY);
-    expect(edgecaseSequence[10].getNextStep({})).toBe(CHECK_YOUR_ANSWERS);
+    expect(edgecaseSequence[10].url).toBe(LANGUAGE_PREFERENCE);
+    expect(edgecaseSequence[10].getNextStep({})).toBe(EQUALITY);
 
-    expect(edgecaseSequence[11].url).toBe(CHECK_YOUR_ANSWERS);
-    expect(edgecaseSequence[11].getNextStep({})).toBe(APPLICATION_SUBMITTED);
+    expect(edgecaseSequence[11].url).toBe(EQUALITY);
+    expect(edgecaseSequence[11].getNextStep({})).toBe(CHECK_YOUR_ANSWERS);
 
-    expect(edgecaseSequence[12].url).toBe(USER_ROLE);
-    expect(edgecaseSequence[12].getNextStep({})).toBe(DATE_OF_BIRTH);
+    expect(edgecaseSequence[12].url).toBe(CHECK_YOUR_ANSWERS);
+    expect(edgecaseSequence[12].getNextStep({})).toBe(APPLICATION_SUBMITTED);
 
-    expect(edgecaseSequence[13].url).toBe(DATE_OF_BIRTH);
-    expect(edgecaseSequence[13].getNextStep({})).toBe(FIND_ADDRESS);
+    expect(edgecaseSequence[13].url).toBe(USER_ROLE);
+    expect(edgecaseSequence[13].getNextStep({})).toBe(DATE_OF_BIRTH);
 
-    expect(edgecaseSequence[14].url).toBe(FIND_ADDRESS);
-    expect(edgecaseSequence[14].getNextStep({})).toBe(SELECT_ADDRESS);
+    expect(edgecaseSequence[14].url).toBe(DATE_OF_BIRTH);
+    expect(edgecaseSequence[14].getNextStep({})).toBe(FIND_ADDRESS);
 
-    expect(edgecaseSequence[15].url).toBe(SELECT_ADDRESS);
-    expect(edgecaseSequence[15].getNextStep({})).toBe(CONTACT_PREFERENCES);
+    expect(edgecaseSequence[15].url).toBe(FIND_ADDRESS);
+    expect(edgecaseSequence[15].getNextStep({})).toBe(SELECT_ADDRESS);
 
-    expect(edgecaseSequence[16].url).toBe(MANUAL_ADDRESS);
+    expect(edgecaseSequence[16].url).toBe(SELECT_ADDRESS);
     expect(edgecaseSequence[16].getNextStep({})).toBe(CONTACT_PREFERENCES);
 
-    expect(edgecaseSequence[17].url).toBe(CHECK_YOUR_ANSWERS);
-    expect(edgecaseSequence[17].getNextStep({})).toBe(APPLICATION_SUBMITTED);
+    expect(edgecaseSequence[17].url).toBe(MANUAL_ADDRESS);
+    expect(edgecaseSequence[17].getNextStep({})).toBe(CONTACT_PREFERENCES);
 
-    expect(edgecaseSequence[18].url).toBe(APPLICATION_SUBMITTED);
-    expect(edgecaseSequence[18].getNextStep({})).toBe(SUBJECT_DETAILS);
+    expect(edgecaseSequence[18].url).toBe(CHECK_YOUR_ANSWERS);
+    expect(edgecaseSequence[18].getNextStep({})).toBe(APPLICATION_SUBMITTED);
 
-    expect(edgecaseSequence[19].url).toBe(SUBJECT_DETAILS);
-    expect(edgecaseSequence[19].getNextStep({})).toBe(SUBJECT_CONTACT_DETAILS);
+    expect(edgecaseSequence[19].url).toBe(APPLICATION_SUBMITTED);
+    expect(edgecaseSequence[19].getNextStep({})).toBe(SUBJECT_DETAILS);
 
-    expect(edgecaseSequence[20].url).toBe(COOKIES);
-    expect(edgecaseSequence[20].getNextStep({})).toBe(SUBJECT_DETAILS);
+    expect(edgecaseSequence[20].url).toBe(SUBJECT_DETAILS);
+    expect(edgecaseSequence[20].getNextStep({})).toBe(SUBJECT_CONTACT_DETAILS);
+
+    expect(edgecaseSequence[21].url).toBe(COOKIES);
+    expect(edgecaseSequence[21].getNextStep({})).toBe(SUBJECT_DETAILS);
   });
 });

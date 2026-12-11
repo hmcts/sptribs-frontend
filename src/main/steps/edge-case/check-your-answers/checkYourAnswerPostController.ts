@@ -1,7 +1,7 @@
 import autobind from 'autobind-decorator';
 import { Response } from 'express';
 
-import { CITIZEN_CIC_SUBMIT_CASE, LanguagePreference } from '../../../app/case/definition';
+import { CITIZEN_CIC_SUBMIT_CASE } from '../../../app/case/definition';
 import { AppRequest } from '../../../app/controller/AppRequest';
 import { AnyObject, PostController } from '../../../app/controller/PostController';
 import { FormFields, FormFieldsFn } from '../../../app/form/Form';
@@ -55,9 +55,6 @@ export default class submitCaseController extends PostController<AnyObject> {
    */
   public async post(req: AppRequest<AnyObject>, res: Response): Promise<void> {
     try {
-      const languagePreference = req.session?.lang === 'cy' ? LanguagePreference.WELSH : LanguagePreference.ENGLISH;
-      req.session.userCase.languagePreference = languagePreference;
-
       const eventTrigger = await req.locals.api.getEventTrigger(req.session.userCase.id, CITIZEN_CIC_SUBMIT_CASE);
       await req.locals.api.triggerEvent(
         req.session.userCase.id,

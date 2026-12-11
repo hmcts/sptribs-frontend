@@ -98,3 +98,8 @@ hr {
   position: absolute;
   top: -1px;
 }
+
+.panel {
+  @extend .govuk-details__text;
+  margin-bottom: 10px;
+}
