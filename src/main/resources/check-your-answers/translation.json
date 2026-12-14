@@ -14,7 +14,8 @@
         "initialCicaDecisionDate": "Date of Criminal Injuries Compensation Authority initial review decision letter",
         "documents": "Appeal forms",
         "supportingDocuments": "Supporting documents",
-        "otherInformation": "Additional information"
+        "otherInformation": "Additional information",
+        "language": "Language preference"
       },
       "keys": {
         "fullName": "Full name",
@@ -33,11 +34,14 @@
         "supportingDocuments": "List of supporting documents uploaded",
         "otherInformation": "Additional document",
         "additionalInformation": "Additional information",
-        "documentRelevance": "Document relevance"
+        "documentRelevance": "Document relevance",
+        "languageLabel": "What language do you want us to use when we contact you?"
       },
       "values": {
         "yes": "Yes",
-        "no": "No"
+        "no": "No",
+        "englishOnly": "English only",
+        "englishAndWelsh": "English and Welsh"
       }
     },
     "cy": {
@@ -54,7 +58,8 @@
         "initialCicaDecisionDate": "Dyddiad llythyr adolygiad cychwynnol o benderfyniad CICA",
         "documents": "Ffurflenni apelio",
         "supportingDocuments": "Dogfennau ategol",
-        "otherInformation": "Gwybodaeth ychwanegol"
+        "otherInformation": "Gwybodaeth ychwanegol",
+        "language": "Dewis iaith"
       },
       "keys": {
         "fullName": "Enw llawn",
@@ -73,11 +78,14 @@
         "supportingDocuments": "Rhestr o ddogfennau ategol sydd wedi’u llwytho",
         "otherInformation": "Dogfennau ychwanegol",
         "additionalInformation": "Gwybodaeth ychwanegol",
-        "documentRelevance": "Perthnasedd dogfennau"
+        "documentRelevance": "Perthnasedd dogfennau",
+        "languageLabel": "Pa iaith yr hoffech inni ei defnyddio wrth gysylltu efo chi?"
       },
       "values": {
         "yes": "Ydy",
-        "no": "Nac ydy"
+        "no": "Nac ydy",
+        "englishOnly": "Saesneg yn unig",
+        "englishAndWelsh": "Cymraeg a Saesneg"
       }
     }
   },

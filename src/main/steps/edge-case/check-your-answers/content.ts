@@ -2,11 +2,12 @@ import { YesOrNo } from '../../../app/case/definition';
 import { TranslationFn } from '../../../app/controller/GetController';
 import { FormContent } from '../../../app/form/Form';
 import { ResourceReader } from '../../../modules/resourcereader/ResourceReader';
-import { CommonContent } from '../../../steps/common/common.content';
+import { CommonContent } from '../../common/common.content';
 
 import {
   CICAReferenceNumberSummary,
   InitialCicaDecisionDateSummary,
+  LanguageSummary,
   OtherInformationSummary,
   RepresentationSummary,
   RepresentativeSummaryList,
@@ -45,6 +46,7 @@ export const en = (content: any) => {
             UploadAppealFormSummary(enContent, caseAppealDocuments),
             SupportingDocumentsSummary(enContent, supportingDocuments),
             OtherInformationSummary(enContent, otherInformation, userCase),
+            LanguageSummary(enContent, userCase),
           ]
         : [
             SubjectSummaryList(enContent, userCase),
@@ -54,6 +56,7 @@ export const en = (content: any) => {
             UploadAppealFormSummary(enContent, caseAppealDocuments),
             SupportingDocumentsSummary(enContent, supportingDocuments),
             OtherInformationSummary(enContent, otherInformation, userCase),
+            LanguageSummary(enContent, userCase),
           ],
   };
 };
@@ -85,6 +88,7 @@ const cy: typeof en = (content: CommonContent) => {
             UploadAppealFormSummary(cyContent, caseAppealDocuments),
             SupportingDocumentsSummary(cyContent, supportingDocuments),
             OtherInformationSummary(cyContent, otherInformation, userCase),
+            LanguageSummary(cyContent, userCase),
           ]
         : [
             SubjectSummaryList(cyContent, userCase),
@@ -94,6 +98,7 @@ const cy: typeof en = (content: CommonContent) => {
             UploadAppealFormSummary(cyContent, caseAppealDocuments),
             SupportingDocumentsSummary(cyContent, supportingDocuments),
             OtherInformationSummary(cyContent, otherInformation, userCase),
+            LanguageSummary(cyContent, userCase),
           ],
   };
 };
