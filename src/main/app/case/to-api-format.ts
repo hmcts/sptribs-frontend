@@ -1,5 +1,5 @@
-import { Case, CaseDate, formFieldsToCaseMapping, formatCase } from './case';
-import { CaseData, YesOrNo } from './definition';
+import { Case, CaseDate, CorrespondenceLanguagePreference, formFieldsToCaseMapping, formatCase } from './case';
+import { CaseData, LanguagePreference, YesOrNo } from './definition';
 
 export type OrNull<T> = { [K in keyof T]: T[K] | null };
 
@@ -7,6 +7,9 @@ type ToApiConverters = Partial<Record<keyof Case, string | ((data: Case) => OrNu
 
 export const fields: ToApiConverters = {
   ...formFieldsToCaseMapping,
+  languagePreference: (data: Case) => ({
+    dssCaseDataLanguagePreference: toApiLanguagePreference(data.languagePreference),
+  }),
   subjectDateOfBirth: (data: Case) => ({
     dssCaseDataSubjectDateOfBirth: toApiDate(data.subjectDateOfBirth),
   }),
@@ -33,6 +36,21 @@ export const toApiFormat = (data: Partial<Case>): OrNull<Partial<CaseData>> => {
   }
 
   return caseData;
+};
+
+const toApiLanguagePreference = (
+  languagePreference: Case['languagePreference'] | undefined
+): LanguagePreference | undefined => {
+  // On Case API, we have an English/Welsh distinction. However, this actually means
+  // English-only vs English-and-Welsh.
+  switch (languagePreference) {
+    case CorrespondenceLanguagePreference.ENGLISH_ONLY:
+      return LanguagePreference.ENGLISH;
+    case CorrespondenceLanguagePreference.ENGLISH_AND_WELSH:
+      return LanguagePreference.WELSH;
+    default:
+      return undefined;
+  }
 };
 
 const toApiCicaReferenceNumber = (cicaReferenceNumber: string): string => {

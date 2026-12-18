@@ -1,0 +1,8 @@
+{% extends "common/form/form.njk" %}
+
+{% block after_fields %}
+  {# Shown and hidden by client-side JS. #}
+  <div class="panel" id="englishOnlyHintPanel" hidden>
+    <p class="govuk-body">{{ englishOnlyHint }}</p>
+  </div>
+{% endblock %}

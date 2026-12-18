@@ -5,6 +5,7 @@ import { initGoBack } from './go-back';
 import './session-timeout';
 import './cookie';
 import './document-download';
+import './language-preference';
 
 initAll();
 initGoBack();

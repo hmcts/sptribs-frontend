@@ -1,13 +1,6 @@
 import { AnyObject } from '../controller/PostController';
 
-import type {
-  CaseData,
-  CaseworkerCICDocument,
-  EditCicaCaseDetails,
-  LanguagePreference,
-  ListValue,
-  YesOrNo,
-} from './definition';
+import type { CaseData, CaseworkerCICDocument, EditCicaCaseDetails, ListValue, YesOrNo } from './definition';
 
 export const formFieldsToCaseMapping: Partial<Record<keyof Case, keyof CaseData>> = {
   caseTypeOfApplication: 'dssCaseDataCaseTypeOfApplication',
@@ -86,7 +79,7 @@ export interface Case {
   supportingDocuments: CaseDocument[];
   otherInfoDocuments: CaseDocument[];
   applicantDocuments: ListValue<CaseworkerCICDocument>[];
-  languagePreference: LanguagePreference;
+  languagePreference: CorrespondenceLanguagePreference;
 }
 
 export interface CaseWithId extends Case {
@@ -132,4 +125,9 @@ export interface CaseDocument {
     };
     comment: string | null;
   };
+}
+
+export enum CorrespondenceLanguagePreference {
+  ENGLISH_ONLY = 'english-only',
+  ENGLISH_AND_WELSH = 'english-and-welsh',
 }

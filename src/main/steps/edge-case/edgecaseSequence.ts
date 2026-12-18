@@ -9,6 +9,7 @@ import {
   DATE_OF_BIRTH,
   EQUALITY,
   FIND_ADDRESS,
+  LANGUAGE_PREFERENCE,
   MANUAL_ADDRESS,
   REPRESENTATION,
   REPRESENTATION_QUALIFIED,
@@ -70,6 +71,11 @@ export const edgecaseSequence: Step[] = [
   },
   {
     url: UPLOAD_OTHER_INFORMATION,
+    showInSection: Sections.AboutEdgeCase,
+    getNextStep: () => LANGUAGE_PREFERENCE,
+  },
+  {
+    url: LANGUAGE_PREFERENCE,
     showInSection: Sections.AboutEdgeCase,
     getNextStep: () => EQUALITY,
   },

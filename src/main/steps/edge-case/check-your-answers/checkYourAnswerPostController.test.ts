@@ -2,7 +2,8 @@ import axios from 'axios';
 
 import { mockRequest } from '../../../../test/unit/utils/mockRequest';
 import { mockResponse } from '../../../../test/unit/utils/mockResponse';
-import { CITIZEN_CIC_SUBMIT_CASE, LanguagePreference, YesOrNo } from '../../../app/case/definition';
+import { CorrespondenceLanguagePreference } from '../../../app/case/case';
+import { CITIZEN_CIC_SUBMIT_CASE, YesOrNo } from '../../../app/case/definition';
 import { isFieldFilledIn } from '../../../app/form/validation';
 import { ResourceReader } from '../../../modules/resourcereader/ResourceReader';
 import * as steps from '../../../steps';
@@ -43,7 +44,11 @@ describe('Submit case controller', () => {
       documentType: 'other',
     };
 
-    const req = mockRequest({});
+    const req = mockRequest({
+      userCase: {
+        languagePreference: CorrespondenceLanguagePreference.ENGLISH_ONLY,
+      },
+    });
     (req.locals.api.triggerEvent as any).mockRejectedValueOnce({
       status: 500,
     });
@@ -63,7 +68,7 @@ describe('Submit case controller', () => {
     expect(req.locals.api.getEventTrigger).toHaveBeenCalledWith(req.session.userCase.id, CITIZEN_CIC_SUBMIT_CASE);
     expect(req.locals.api.triggerEvent).toHaveBeenCalledWith(
       req.session.userCase.id,
-      { id: '1234', languagePreference: LanguagePreference.ENGLISH },
+      { id: '1234', languagePreference: CorrespondenceLanguagePreference.ENGLISH_ONLY },
       CITIZEN_CIC_SUBMIT_CASE,
       'mock-event-token'
     );
@@ -152,11 +157,15 @@ describe('LanguagePreference passed to Case API for email notifications', () => 
     },
   };
 
-  const req = mockRequest({});
-  const res = mockResponse();
-  const postController = new submitCaseController(mockForm.fields);
+  it('should pass selected language preference from the new page', async () => {
+    const req = mockRequest({
+      userCase: {
+        languagePreference: CorrespondenceLanguagePreference.ENGLISH_AND_WELSH,
+      },
+    });
+    const res = mockResponse();
+    const postController = new submitCaseController(mockForm.fields);
 
-  it('should pass english as LanguagePreference if not set on session', async () => {
     await postController.post(req, res);
 
     expect(req.locals.api.getEventTrigger).toHaveBeenCalledWith(req.session.userCase.id, CITIZEN_CIC_SUBMIT_CASE);
@@ -164,7 +173,7 @@ describe('LanguagePreference passed to Case API for email notifications', () => 
       req.session.userCase.id,
       {
         id: '1234',
-        languagePreference: LanguagePreference.ENGLISH,
+        languagePreference: CorrespondenceLanguagePreference.ENGLISH_AND_WELSH,
       },
       CITIZEN_CIC_SUBMIT_CASE,
       'mock-event-token'
@@ -172,21 +181,30 @@ describe('LanguagePreference passed to Case API for email notifications', () => 
     expect(res.redirect).toHaveBeenCalledWith(APPLICATION_SUBMITTED);
   });
 
-  it('should pass welsh as LanguagePreference if welsh set on lang session variable', async () => {
-    req.session.lang = 'cy';
+  it('should not derive language preference from the language toggle', async () => {
+    const req = mockRequest({
+      session: {
+        lang: 'cy',
+      },
+      userCase: {
+        languagePreference: CorrespondenceLanguagePreference.ENGLISH_ONLY,
+      },
+    });
+    const res = mockResponse();
+    const postController = new submitCaseController(mockForm.fields);
 
     await postController.post(req, res);
+
     expect(req.locals.api.getEventTrigger).toHaveBeenCalledWith(req.session.userCase.id, CITIZEN_CIC_SUBMIT_CASE);
     expect(req.locals.api.triggerEvent).toHaveBeenCalledWith(
       req.session.userCase.id,
       {
         id: '1234',
-        languagePreference: LanguagePreference.WELSH,
+        languagePreference: CorrespondenceLanguagePreference.ENGLISH_ONLY,
       },
       CITIZEN_CIC_SUBMIT_CASE,
       'mock-event-token'
     );
-
     expect(res.redirect).toHaveBeenCalledWith(APPLICATION_SUBMITTED);
   });
 });

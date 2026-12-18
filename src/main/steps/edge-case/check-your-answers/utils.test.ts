@@ -4,6 +4,7 @@ import { enContent } from './content';
 import {
   CICAReferenceNumberSummary,
   InitialCicaDecisionDateSummary,
+  LanguageSummary,
   OtherInformationSummary,
   RepresentationSummary,
   SubjectSummaryList,
@@ -603,6 +604,65 @@ describe('cica-decision-date > check-your-answers', () => {
       },
     ])('return correct summary list items when %#', ({ userCase, expected }) => {
       expect(InitialCicaDecisionDateSummary(enContent, userCase)).toStrictEqual(expected);
+    });
+  });
+});
+
+describe('language-preference > check-your-answers', () => {
+  describe('LanguageSummary', () => {
+    test.each([
+      {
+        userCase: {
+          ...mockUserCase4,
+          languagePreference: 'english-only',
+        },
+        expected: {
+          rows: [
+            {
+              actions: {
+                items: [
+                  {
+                    href: '/language-preference?check-answers',
+                    text: 'change',
+                    attributes: { 'data-cya-change-link': true },
+                    visuallyHiddenText: 'What language do you want us to use when we contact you?',
+                  },
+                ],
+              },
+              key: { text: 'What language do you want us to use when we contact you?' },
+              value: { text: 'English only' },
+            },
+          ],
+          title: 'Language preference',
+        },
+      },
+      {
+        userCase: {
+          ...mockUserCase4,
+          languagePreference: 'english-and-welsh',
+        },
+        expected: {
+          rows: [
+            {
+              actions: {
+                items: [
+                  {
+                    href: '/language-preference?check-answers',
+                    text: 'change',
+                    attributes: { 'data-cya-change-link': true },
+                    visuallyHiddenText: 'What language do you want us to use when we contact you?',
+                  },
+                ],
+              },
+              key: { text: 'What language do you want us to use when we contact you?' },
+              value: { text: 'English and Welsh' },
+            },
+          ],
+          title: 'Language preference',
+        },
+      },
+    ])('return correct language summary when %#', ({ userCase, expected }) => {
+      expect(LanguageSummary(enContent, userCase)).toStrictEqual(expected);
     });
   });
 });

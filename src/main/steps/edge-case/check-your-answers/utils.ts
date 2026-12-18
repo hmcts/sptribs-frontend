@@ -315,3 +315,23 @@ export const OtherInformationSummary = (
     rows: getSectionSummaryList(SummaryData, content),
   };
 };
+
+export const LanguageSummary = (
+  { sectionTitles, keys, values, ...content }: SummaryListContent,
+  userCase: Partial<CaseWithId>
+): SummaryList | undefined => {
+  const sectionTitle = sectionTitles.language;
+
+  const SummaryData = [
+    {
+      key: keys.languageLabel,
+      value: userCase.languagePreference === 'english-only' ? values.englishOnly : values.englishAndWelsh,
+      changeUrl: Urls.LANGUAGE_PREFERENCE,
+    },
+  ];
+
+  return {
+    title: sectionTitle,
+    rows: getSectionSummaryList(SummaryData, content),
+  };
+};

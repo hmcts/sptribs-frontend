@@ -1,4 +1,5 @@
-import { CaseData, EditCicaCaseDetails } from './definition';
+import { CorrespondenceLanguagePreference } from './case';
+import { CaseData, EditCicaCaseDetails, LanguagePreference } from './definition';
 import { fromApiFormat } from './from-api-format';
 
 describe('from-api-format', () => {
@@ -52,6 +53,30 @@ describe('from-api-format', () => {
 
       expect(initialCicaDecisionDateFormat).toStrictEqual({
         initialCicaDecisionDate: { day: '20', month: '1', year: '2000' },
+      });
+    });
+  });
+
+  describe('language preference mapping', () => {
+    test('maps ENGLISH to english-only', () => {
+      const formatted = fromApiFormat({
+        ...results,
+        dssCaseDataLanguagePreference: LanguagePreference.ENGLISH,
+      } as unknown as CaseData);
+
+      expect(formatted).toMatchObject({
+        languagePreference: CorrespondenceLanguagePreference.ENGLISH_ONLY,
+      });
+    });
+
+    test('maps WELSH to english-and-welsh', () => {
+      const formatted = fromApiFormat({
+        ...results,
+        dssCaseDataLanguagePreference: LanguagePreference.WELSH,
+      } as unknown as CaseData);
+
+      expect(formatted).toMatchObject({
+        languagePreference: CorrespondenceLanguagePreference.ENGLISH_AND_WELSH,
       });
     });
   });

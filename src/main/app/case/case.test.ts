@@ -1,5 +1,5 @@
-import { Case, formatCase } from './case';
-import { LanguagePreference, YesOrNo } from './definition';
+import { Case, CorrespondenceLanguagePreference, formatCase } from './case';
+import { YesOrNo } from './definition';
 
 describe('formatCase', () => {
   it('formats case data using field formats', () => {
@@ -86,7 +86,7 @@ describe('Case interface', () => {
       supportingDocuments: [],
       otherInfoDocuments: [],
       applicantDocuments: [],
-      languagePreference: LanguagePreference.ENGLISH,
+      languagePreference: CorrespondenceLanguagePreference.ENGLISH_ONLY,
     };
 
     expect(caseData).toBeDefined();
